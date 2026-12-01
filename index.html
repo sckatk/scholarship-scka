@@ -4031,6 +4031,47 @@ function plDoor(rooms, y){
   f = document.createElement('iframe'); f.id = 'plPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.srcdoc = html; f.onload = () => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('প্রিন্ট খোলা যায়নি', 'err'); } };
 }
+/* সাদা-কালো স্লিপ: প্রতিটি শ্রেণির আলাদা বর্ডার, ব্যান্ড-প্যাটার্ন, চিহ্ন ও রোলের ধরন (রঙিন প্রিন্টার ছাড়াও চেনা যায়) */
+const PL_SYM = ['●', '■', '▲', '◆', '★', '✚', '▼', '♦'];
+function plSlip(rooms, y){
+  if(!rooms.length) return toast('প্রিন্ট করার মতো কক্ষ নেই', 'err');
+  const C = 3, Rw = 9, per = C * Rw, loc = !!seState.sloc;
+  const allCls = [...new Set(Store.seatList(y).map(({ r }) => r.cls))].sort(plClsCmp), di = c => Math.max(0, allCls.indexOf(c)) % 8;
+  const exam = esc(siteCfg().examName || 'বৃত্তি পরীক্ষা') + ' – ' + esc(y);
+  const pages = [];
+  rooms.forEach(R => {
+    const items = []; R.benches.forEach(b => b.slots.forEach((r, i) => { if(r) items.push({ r, where:R.room + ' • বেঞ্চ ' + toBn(b.b) + ' • ' + plLbl(i + 1, R.bs) }); }));
+    const np = Math.ceil(items.length / per);
+    for(let k = 0; k < np; k++){
+      const part = items.slice(k * per, (k + 1) * per);
+      pages.push(`<section><div class="hd">${esc(R.centre)} • ${esc(R.room)} • ${toBn(items.length)} জন • পৃষ্ঠা ${toBn(k + 1)}/${toBn(np)}</div><div class="gr">${part.map(({ r, where }) => { const d = di(r.cls); return `<div class="cell"><div class="sl d${d}"><div class="e">${exam}</div><div class="m"><span>রোল</span><b>${esc(toBn(r.roll))}</b></div><div class="k"><i>${PL_SYM[d]}</i> শ্রেণি: <b>${esc(r.cls)}</b></div>${loc ? `<div class="l">${esc(where)}</div>` : ''}</div></div>`; }).join('')}</div></section>`);
+    }
+  });
+  const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>শিক্ষার্থী স্লিপ ${esc(y)}</title><style>
+  @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:'Noto Sans Bengali','Hind Siliguri','Kalpurush',sans-serif;margin:0;color:#000;background:#fff}
+  section{page-break-after:always;height:281mm}section:last-child{page-break-after:auto}
+  .hd{height:6mm;font-size:8.5px;color:#555;text-align:center;line-height:6mm}
+  .gr{display:grid;grid-template-columns:repeat(${C},1fr);grid-auto-rows:29.6mm}
+  .cell{border:.3mm dotted #777;padding:1.3mm}
+  .sl{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;position:relative;border:.5mm solid #000;padding:0 1mm 1mm}
+  .e{width:calc(100% + 2mm);margin:-0px -1mm 0;padding:1mm 1mm;font-size:8.6px;font-weight:700;line-height:1.15;border-bottom:.4mm solid #000}
+  .m{display:flex;align-items:baseline;gap:5px;margin-top:1.2mm}.m span{font-size:11px;font-weight:700}.m b{font-size:27px;line-height:1.05;padding:0 2mm}
+  .k{font-size:11px;font-weight:700;margin-top:.6mm}.k i{font-style:normal}
+  .l{font-size:8px;color:#333;margin-top:.6mm}
+  .d0{border:.6mm solid #000}.d0 .e{background:#fff}
+  .d1{border:1.1mm double #000}.d1 .e{background:repeating-linear-gradient(135deg,#fff 0 1.2mm,#cfcfcf 1.2mm 1.9mm)}.d1 .m b{border:.4mm solid #000}
+  .d2{border:.5mm solid #000;border-radius:4mm}.d2 .e{background:#000;color:#fff;border-radius:3.4mm 3.4mm 0 0;border-bottom:0}.d2 .m b{background:#000;color:#fff;border-radius:2mm}
+  .d3{border:.9mm dashed #000}.d3 .e{background:radial-gradient(#bbb .22mm,#fff .27mm) 0 0/1.6mm 1.6mm}.d3 .m b{border-bottom:.8mm solid #000}
+  .d4{border:1.3mm solid #000}.d4 .e{background:repeating-linear-gradient(0deg,#fff 0 .8mm,#bbb .8mm 1.1mm)}.d4 .m b{border:.4mm solid #000;border-radius:2mm}
+  .d5{border:.5mm solid #000;border-top-width:2mm;border-bottom-width:2mm}.d5 .e{background:#e2e2e2}.d5 .m b{text-decoration:underline;text-decoration-thickness:.6mm}
+  .d6{border:1.1mm double #000;border-radius:4mm}.d6 .e{background:repeating-linear-gradient(45deg,#fff 0 1.2mm,#999 1.2mm 1.5mm);border-radius:3mm 3mm 0 0}.d6 .m b{background:#000;color:#fff}
+  .d7{border:.5mm dotted #000;border-width:1.1mm}.d7 .e{background:repeating-linear-gradient(90deg,#fff 0 1.1mm,#ccc 1.1mm 2.2mm)}.d7 .m b{outline:.4mm solid #000;outline-offset:.5mm}
+  </style></head><body>${pages.join('')}</body></html>`;
+  let f = document.getElementById('plPrintFrame'); if(f) f.remove();
+  f = document.createElement('iframe'); f.id = 'plPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  f.srcdoc = html; f.onload = () => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('প্রিন্ট খোলা যায়নি', 'err'); } };
+}
 function renderPlan(){
   const ys = Store.seatYears(), host = $('v-seat'), y = seState.year, cs = Store.seatCenters(y), list = Store.seatList(y), plan = Store.seatPlan(y);
   const bs = seState.bs || (plan && plan.bs) || 2, seats = cs.reduce((a, c) => a + ceSeats(c), 0);
@@ -4051,7 +4092,8 @@ function renderPlan(){
     <div class="ce-cap ${bad ? 'bad' : 'ok'}">${bad ? '⚠️ ' + toBn(bad) + 'টি জায়গায় একই বেঞ্চে একই শ্রেণি আছে' : '✅ কোনো বেঞ্চে একই শ্রেণির দুজন নেই'}</div>
     ${unList.length ? `<div class="panel"><h3>⚠️ আসন পায়নি (${toBn(unList.length)} জন)</h3><p class="hint">আসন সংখ্যা কম, অথবা একই শ্রেণির শিক্ষার্থী বেশি হওয়ায় একই বেঞ্চে বসানো যায়নি। আসন বা কক্ষ বাড়ান, তারপর আবার তৈরি করুন।</p><div class="pl-un">${unList.slice(0, 60).map(({ r }) => `<span>${esc(r.roll)} ${esc(r.name)} (${esc(r.cls)})</span>`).join('')}${unList.length > 60 ? '<span>…আরও ' + toBn(unList.length - 60) + ' জন</span>' : ''}</div></div>` : ''}
     <div class="panel"><h3>🔎 শিক্ষার্থীর সিট খুঁজুন</h3><input class="a-in" id="plQ" type="search" placeholder="নাম বা রোল"><div id="plFind"></div></div>
-    ${(() => { const RS = plRooms(y), by = {}; RS.forEach(R => { (by[R.cid] = by[R.cid] || []).push(R); }); return `<div class="panel"><button type="button" class="a-btn primary" id="plPrintAll">🖨️ সব কক্ষ প্রিন্ট করুন (আসন বিন্যাস)</button></div><div class="panel"><h3>🚪 দরজার রোল তালিকা</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plDCls"${seState.dcls === false ? '' : ' checked'}> শ্রেণি অনুযায়ী আলাদা করে দেখান</label><label class="pl-ck"><input type="checkbox" id="plDSplit"${seState.dsplit ? ' checked' : ''}> জোড় ও বিজোড় রোল আলাদা করে দেখান</label><button type="button" class="a-btn primary" id="plDoorAll">🚪 সব কক্ষের দরজার তালিকা প্রিন্ট</button><p class="hint">প্রতিটি কক্ষ আলাদা পাতায়। শুধু একটি কক্ষের জন্য নিচে ওই কক্ষের "🚪 দরজার তালিকা" বাটন চাপুন।</p></div></div>` + cs.filter(c => by[c.id]).map(c => `<div class="panel"><h3>🏫 ${esc(c.name)}</h3><button type="button" class="a-btn sm" data-plprc="${c.id}" style="margin-bottom:10px">🖨️ এই কেন্দ্রের সব কক্ষ</button>${by[c.id].map(R => `<details class="pl-room"><summary>${esc(R.room)} <small>${toBn(R.count)} জন • ${toBn(R.benches.length)} বেঞ্চ</small></summary><button type="button" class="a-btn sm" data-plpr="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🖨️ আসন বিন্যাস</button><button type="button" class="a-btn sm" data-pldoor="${c.id}|${esc(R.room)}" style="margin:0 0 8px">🚪 দরজার তালিকা</button>${R.benches.map(x => `<div class="pl-bench"><b>বেঞ্চ ${toBn(x.b)}</b><div>${x.slots.map((r, i) => `<span><em>${esc(plLbl(i + 1, R.bs))}:</em> ${r ? esc(r.roll) + ' ' + esc(r.name) + ' <i>' + esc(r.cls) + '</i>' : '<i>ফাঁকা</i>'}</span>`).join('')}</div></div>`).join('')}</details>`).join('')}</div>`).join(''); })()}`;
+    ${(() => { const RS = plRooms(y), by = {}; RS.forEach(R => { (by[R.cid] = by[R.cid] || []).push(R); }); return `<div class="panel"><button type="button" class="a-btn primary" id="plPrintAll">🖨️ সব কক্ষ প্রিন্ট করুন (আসন বিন্যাস)</button></div><div class="panel"><h3>🚪 দরজার রোল তালিকা</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plDCls"${seState.dcls === false ? '' : ' checked'}> শ্রেণি অনুযায়ী আলাদা করে দেখান</label><label class="pl-ck"><input type="checkbox" id="plDSplit"${seState.dsplit ? ' checked' : ''}> জোড় ও বিজোড় রোল আলাদা করে দেখান</label><button type="button" class="a-btn primary" id="plDoorAll">🚪 সব কক্ষের দরজার তালিকা প্রিন্ট</button><p class="hint">প্রতিটি কক্ষ আলাদা পাতায়। শুধু একটি কক্ষের জন্য নিচে ওই কক্ষের "🚪 দরজার তালিকা" বাটন চাপুন।</p></div></div>
+<div class="panel"><h3>🎫 শিক্ষার্থী স্লিপ (সাদা-কালো, বেঞ্চে লাগানোর)</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plSloc"${seState.sloc ? ' checked' : ''}> স্লিপে কক্ষ, বেঞ্চ ও পাশও ছোট করে লিখুন</label><button type="button" class="a-btn primary" id="plSlipAll">🎫 সব কক্ষের স্লিপ প্রিন্ট</button><p class="hint">প্রতি A4 পাতায় ৩ কলামে ২৭টি স্লিপ। প্রতিটিতে পরীক্ষার নাম, শ্রেণি ও রোল থাকে। প্রতিটি শ্রেণির বর্ডার, ব্যান্ড ও চিহ্ন আলাদা, তাই সাদা-কালো প্রিন্টেও শ্রেণি চেনা যায়। কক্ষ ও বেঞ্চের ক্রমে সাজানো; ডটেড লাইন বরাবর কাটুন।</p></div></div>` + cs.filter(c => by[c.id]).map(c => `<div class="panel"><h3>🏫 ${esc(c.name)}</h3><button type="button" class="a-btn sm" data-plprc="${c.id}" style="margin-bottom:10px">🖨️ এই কেন্দ্রের সব কক্ষ</button>${by[c.id].map(R => `<details class="pl-room"><summary>${esc(R.room)} <small>${toBn(R.count)} জন • ${toBn(R.benches.length)} বেঞ্চ</small></summary><button type="button" class="a-btn sm" data-plpr="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🖨️ আসন বিন্যাস</button><button type="button" class="a-btn sm" data-pldoor="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🚪 দরজার তালিকা</button><button type="button" class="a-btn sm" data-plslip="${c.id}|${esc(R.room)}" style="margin:0 0 8px">🎫 স্লিপ</button>${R.benches.map(x => `<div class="pl-bench"><b>বেঞ্চ ${toBn(x.b)}</b><div>${x.slots.map((r, i) => `<span><em>${esc(plLbl(i + 1, R.bs))}:</em> ${r ? esc(r.roll) + ' ' + esc(r.name) + ' <i>' + esc(r.cls) + '</i>' : '<i>ফাঁকা</i>'}</span>`).join('')}</div></div>`).join('')}</details>`).join('')}</div>`).join(''); })()}`;
   }
   host.innerHTML = `
     <button type="button" class="a-btn sm" id="plBack">‹ সিট প্ল্যান ড্যাশবোর্ডে ফিরুন</button>
@@ -4074,6 +4116,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if(e.target.id === 'plMode'){ seState.mode = e.target.value; return; }
+  if(e.target.id === 'plSlay'){ seState.slay = e.target.value; return; }
+  if(e.target.id === 'plSloc'){ seState.sloc = e.target.checked; return; }
   if(e.target.id === 'plDCls'){ seState.dcls = e.target.checked; return; }
   if(e.target.id === 'plDSplit'){ seState.dsplit = e.target.checked; return; }
   if(e.target.id !== 'plBs') return; const n = ceInt(e.target.value, 10);
@@ -4083,6 +4127,8 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t || !$('v-seat').contains(t)) return;
   if(t.id === 'seGoPlan'){ seState.view = 'plan'; renderSeat(); window.scrollTo(0, 0); }
+  else if(t.id === 'plSlipAll') plSlip(plRooms(seState.year), seState.year);
+  else if(t.dataset.plslip){ const [cid, nm] = t.dataset.plslip.split('|'); plSlip(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
   else if(t.id === 'plDoorAll') plDoor(plRooms(seState.year), seState.year);
   else if(t.dataset.pldoor){ const [cid, nm] = t.dataset.pldoor.split('|'); plDoor(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
   else if(t.id === 'plPrintAll') plPrint(plRooms(seState.year), seState.year);
