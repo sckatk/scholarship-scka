@@ -361,6 +361,7 @@ footer .copy{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,
 #adminApp .ce-room label{display:flex;align-items:center;gap:6px;font-size:.85rem}
 #adminApp .ce-room label .a-in{width:72px;text-align:center}
 #adminApp .pl-ck{display:flex!important;gap:8px;align-items:center;font-weight:600}
+#adminApp .se-bulk{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 #adminApp .pl-un{display:flex;flex-wrap:wrap;gap:6px}#adminApp .pl-un span{background:#fff4e0;border-radius:8px;padding:4px 8px;font-size:.85rem}
 #adminApp .pl-room{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}
 #adminApp .pl-room summary{padding:12px 0;font-weight:700;cursor:pointer}#adminApp .pl-room summary small{font-weight:400;color:var(--emerald-800)}
@@ -904,6 +905,35 @@ body.tmode .pubbar{display:none}
 .banner-wrap{padding-top:10px}
 
 
+/* সিট প্ল্যান দেখুন (পাবলিক) */
+#seatSection{display:none}
+body.page-seatv #seatSection{display:block;padding-bottom:70px}
+body.page-seatv #search,body.page-seatv #about-exam,body.page-seatv #notice,body.page-seatv #about-org,body.page-seatv #promo{display:none}
+body.page-seatv .back-home{display:flex}
+.sv-form{display:grid;gap:10px;grid-template-columns:1fr;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(3,79,66,.5)}
+.sv-form select,.sv-form input{height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1.05rem;background:#fff;color:var(--ink);width:100%}
+.sv-form input:focus,.sv-form select:focus{outline:none;border-color:var(--emerald-500);box-shadow:0 0 0 4px rgba(18,160,127,.15)}
+.sv-form button{height:52px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--emerald-700),var(--emerald-500));cursor:pointer}
+.sv-err{max-width:520px;margin:12px auto 0;text-align:center;color:#a1281c;font-weight:600;min-height:1em}
+.sv-card{max-width:520px;margin:18px auto 0;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -26px rgba(3,79,66,.7);animation:svIn .5s ease both}
+@keyframes svIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sv-top{background:linear-gradient(135deg,var(--emerald-900),var(--emerald-600));color:#fff;text-align:center;padding:16px 16px 58px;font-weight:700;font-size:.95rem;position:relative}
+.sv-top small{display:block;font-weight:500;opacity:.85;margin-top:2px}
+.sv-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#f08a24,#3b82f6,#2fa86a,#ec4899)}
+.sv-av{width:120px;height:120px;border-radius:50%;margin:-52px auto 0;position:relative;padding:4px;background:conic-gradient(var(--gold-400),var(--gold-600),var(--gold-400));box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.sv-av img,.sv-av .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #fff;display:block}
+.sv-av .ini{display:grid;place-items:center;font-size:2.6rem;font-weight:800;color:var(--emerald-700);background:var(--emerald-50)}
+.sv-nm{text-align:center;font-size:1.45rem;font-weight:800;color:var(--emerald-800);margin:14px 16px 6px;line-height:1.3}
+.sv-ch{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sv-ch span{background:var(--emerald-50);border:1px solid var(--emerald-100);color:var(--emerald-800);font-weight:700;border-radius:99px;padding:5px 14px;font-size:.92rem}
+.sv-seat{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 18px}
+.sv-seat div{background:linear-gradient(160deg,#fff,var(--emerald-50));border:1px solid var(--emerald-100);border-radius:16px;padding:12px;text-align:center}
+.sv-seat div.w{grid-column:1/-1;background:linear-gradient(135deg,var(--gold-100),#fff);border-color:var(--gold-400)}
+.sv-seat small{display:block;color:var(--muted);font-size:.78rem;font-weight:600}
+.sv-seat b{display:block;font-size:1.35rem;color:var(--emerald-800);margin-top:2px;line-height:1.25}
+.sv-seat div.w b{font-size:1.2rem}
+.sv-none{padding:0 20px 24px;text-align:center;color:var(--muted);font-weight:600}
+@media print{.sv-form{display:none}}
 /* বিগত সালের প্রশ্নপত্র (পাবলিক) */
 #papersSection{display:none}
 body.page-papers #papersSection{display:block}
@@ -967,6 +997,7 @@ body.page-papers .back-home{display:flex}
   <div class="pm-pop" id="pmPop" role="menu" hidden>
     <a role="menuitem" href="#result"><i>🔍</i>ফলাফল সার্চ</a>
     <a role="menuitem" href="#papers"><i>📚</i>বিগত সালের প্রশ্ন</a>
+    <a role="menuitem" href="#seatview" id="pmSeat" hidden><i>🪑</i>সিট প্ল্যান দেখুন</a>
   </div>
 </div></div></div>
 
@@ -1051,6 +1082,17 @@ body.page-papers .back-home{display:flex}
     <a class="back-home" href="#home">← হোম পেইজে ফিরুন</a>
     <div class="sec-head" style="margin-top:20px"><h2>বিগত সালের প্রশ্নপত্র</h2><p>বছর অনুযায়ী প্রশ্নপত্র দেখুন ও ডাউনলোড করুন</p></div>
     <div class="py-wrap" id="papersList"></div>
+  </div>
+</section>
+
+<!-- সিট প্ল্যান দেখুন (পাবলিক) -->
+<section id="seatSection">
+  <div class="container">
+    <a class="back-home" href="#home">← হোম পেইজে ফিরুন</a>
+    <div class="sec-head" style="margin-top:20px"><h2>সিট প্ল্যান দেখুন</h2><p>আপনার রোল নম্বর দিয়ে পরীক্ষার কেন্দ্র, কক্ষ ও আসন জেনে নিন।</p></div>
+    <div class="sv-form"><select id="svYear" aria-label="পরীক্ষার সাল"></select><input id="svRoll" type="text" inputmode="numeric" autocomplete="off" placeholder="আপনার রোল নম্বর" maxlength="12"><button type="button" id="svGo">🔍 সিট দেখুন</button></div>
+    <div class="sv-err" id="svErr" role="alert"></div>
+    <div id="svOut"></div>
   </div>
 </section>
 
@@ -1416,6 +1458,14 @@ const FIREBASE_CONFIG = {
   messagingSenderId: '657446970317',
   appId: '1:657446970317:web:e2b42cfcad36dd5fc75a84'
 };
+/* পাবলিক "সিট দেখুন" এর জন্য একজন শিক্ষার্থীর প্রকাশযোগ্য তথ্য */
+function seatPubRec(db, y, roll){
+  const st = ((db.seat || {})[y] || {})[roll] || {}, plan = (db.seatPlans || {})[y], v = plan && plan.a && plan.a[roll];
+  const out = { roll:st.roll || roll, name:st.name || '', cls:st.cls || '', photo:st.photo || '', centre:'', room:'', bench:0, pos:0, bs:0 };
+  if(v){ const c = ((db.seatCenters || {})[y] || []).find(x => x.id === v[0]), rm = c && c.rooms.find(x => x.id === v[1]);
+    if(c && rm){ out.centre = c.name; out.room = rm.name; out.bench = v[2]; out.pos = v[3]; out.bs = (plan.rbs || {})[rm.id] || plan.bs || 2; } }
+  return out;
+}
 const Cloud = (() => {
   const on = !!FIREBASE_CONFIG.apiKey, SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-', LKEY = 'scka_results_v1';
   let fs = null, au = null, stg = null, user = null, state = on ? 'loading' : 'off', timer = null, busy = false, again = false, dirty = false, loadingAdmin = false;
@@ -1440,6 +1490,7 @@ const Cloud = (() => {
       years: pubYears.map(y => ({ label:y.label, published:true, sigUrl:y.sigUrl || '', sigName:y.sigName || '', sigTitle:y.sigTitle || '' })),
       counts: Object.fromEntries(pubYears.map(y => [y.label, Object.keys(db.results[y.label] || {}).length])),
       pub: pubYears.map(y => y.label),
+      seatPub: (db.seatYears || []).filter(y => y.published).map(y => y.label),
       settings: db.settings || {},
       notices: (db.notices || []).filter(n => n.published),
       papers: (db.papers || []).filter(p => p.published !== false).map(p => ({ id:p.id, year:p.year, title:p.title, kind:p.kind, link:p.link || '', url:p.url || '', fileName:p.fileName || '', size:p.size || 0, published:true, created:p.created || '' }))
@@ -1447,6 +1498,7 @@ const Cloud = (() => {
     const res = new Map();
     for(const y in db.results) for(const k in db.results[y]) res.set(rid(y, k), JSON.stringify({ y, k, rec:db.results[y][k] }));
     for(const y in (db.seat || {})) for(const k in db.seat[y]) res.set('S~' + enc(y) + '-' + enc(k), JSON.stringify({ y, k, rec:db.seat[y][k] }));
+    (db.seatYears || []).filter(y => y.published).forEach(sy => { for(const k in ((db.seat || {})[sy.label] || {})) res.set('P~' + enc(sy.label) + '-' + enc(k), JSON.stringify({ y:sy.label, k, rec:seatPubRec(db, sy.label, k) })); });
     return { adm, pub, res };
   }
   function queue(){ dirty = true; setPill('sync'); clearTimeout(timer); timer = setTimeout(sync, 600); }
@@ -1461,7 +1513,7 @@ const Cloud = (() => {
         last.res.forEach((s, id) => { if(!d.res.has(id)) ops.push(['del', id]); });
         for(let i = 0; i < ops.length; i += 400){
           const b = fs.batch();
-          ops.slice(i, i + 400).forEach(o => { const ref = o[1].startsWith('S~') ? fs.collection('seat').doc(o[1].slice(2)) : fs.collection('results').doc(o[1]); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
+          ops.slice(i, i + 400).forEach(o => { const ref = o[1].startsWith('S~') ? fs.collection('seat').doc(o[1].slice(2)) : o[1].startsWith('P~') ? fs.collection('seatpub').doc(o[1].slice(2)) : fs.collection('results').doc(o[1]); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
           await b.commit();
         }
         if(last.adm !== d.adm) await fs.doc('meta/admin').set(JSON.parse(d.adm));
@@ -1566,6 +1618,7 @@ const Cloud = (() => {
     },
     login:(id, pw) => au.signInWithEmailAndPassword(toEmail(id), fp(pw)),
     changePassword: async (cur, np) => { const u = au.currentUser; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, fp(cur))); await u.updatePassword(fp(np)); },
+    getSeat: async (y, roll) => { const s = await fs.collection('seatpub').doc(enc(y) + '-' + enc(roll)).get(); return s.exists ? s.data().rec : null; },
     getResult: async (y, roll, reg) => { const s = await fs.collection('results').doc(rid(y, roll + '|' + reg)).get(); return s.exists ? s.data().rec : null; },
     uploadPaper: async (id, file) => {
       if(!stg) throw new Error('nostorage');
@@ -1600,7 +1653,7 @@ const Store = (() => {
   const api = {
     get persistent(){ load(); return cloud ? true : persistent; },
     cloudMode(){ return cloud; }, raw(){ return load(); },
-    loadPublic(p){ cloud = 'public'; db = { years:p.years || [], results:{}, log:[], settings:p.settings || {}, notices:p.notices || [], papers:p.papers || [], counts:p.counts || {} }; },
+    loadPublic(p){ cloud = 'public'; db = { years:p.years || [], results:{}, log:[], settings:p.settings || {}, notices:p.notices || [], papers:p.papers || [], counts:p.counts || {}, seatPub:p.seatPub || [] }; },
     useAdminDb(d){ cloud = 'admin'; db = Object.assign(blank(), d); db.years = db.years || []; db.results = db.results || {}; db.log = db.log || []; },
     toPublic(){ cloud = 'public'; db = blank(); },
     years(){ return load().years.slice().sort((a,b) => b.label.localeCompare(a.label)); },
@@ -1633,6 +1686,13 @@ const Store = (() => {
     saveSeatPlan(label, plan){ load(); db.seatPlans = db.seatPlans || {}; const old = db.seatPlans[label]; if(plan) db.seatPlans[label] = plan; else delete db.seatPlans[label]; if(!save()){ if(old) db.seatPlans[label] = old; else delete db.seatPlans[label]; return false; } return true; },
     removeSeatYear(label){ load(); const ys = db.seatYears || [], i = ys.findIndex(y => y.label === label); if(i < 0) return false; const oy = ys[i], os = (db.seat || {})[label]; ys.splice(i, 1); if(db.seat) delete db.seat[label]; const oc = (db.seatCenters || {})[label], op = (db.seatPlans || {})[label]; if(db.seatCenters) delete db.seatCenters[label]; if(db.seatPlans) delete db.seatPlans[label]; if(!save()){ if(oc) db.seatCenters[label] = oc; if(op) (db.seatPlans = db.seatPlans || {})[label] = op; ys.splice(i, 0, oy); (db.seat = db.seat || {})[label] = os; return false; } return true; },
     seatList(label){ const R = (load().seat || {})[label] || {}; return Object.keys(R).map(k => ({ k, r:R[k] })); },
+    seatPubLabels(){ return ((cloud === 'public' ? (db.seatPub || []) : (load().seatYears || []).filter(y => y.published).map(y => y.label))).slice(); },
+    seatPublished(label){ return !!(load().seatYears || []).find(y => y.label === label && y.published); },
+    setSeatPublished(label, on){ load(); const y = (db.seatYears || []).find(v => v.label === label); if(!y) return false; const old = !!y.published; if(on) y.published = true; else delete y.published; if(!save()){ if(old) y.published = true; else delete y.published; return false; } return true; },
+    seatRec(label, roll){ load(); return (db.seat || {})[label] && db.seat[label][roll] ? seatPubRec(db, label, roll) : null; },
+    clearSeat(label){ load(); const oS = (db.seat || {})[label], oP = (db.seatPlans || {})[label], y = (db.seatYears || []).find(v => v.label === label), oPub = y && y.published; (db.seat = db.seat || {})[label] = {}; if(db.seatPlans) delete db.seatPlans[label]; if(y) delete y.published;
+      if(!save()){ db.seat[label] = oS || {}; if(oP) db.seatPlans[label] = oP; if(y && oPub) y.published = true; return false; } return true; },
+    deleteSeatBulk(label, keys){ load(); const R = (db.seat || {})[label]; if(!R) return false; const bak = {}; keys.forEach(k => { if(R[k]){ bak[k] = R[k]; delete R[k]; } }); if(!save()){ Object.assign(R, bak); return false; } return true; },
     seatCount(label){ return Object.keys((load().seat || {})[label] || {}).length; },
     putSeat(label, records, replace){
       load(); db.seat = db.seat || {}; if(replace || !db.seat[label]) db.seat[label] = {};
@@ -3655,6 +3715,7 @@ function renderSeat(){
       ${list.length ? `
       <div class="chips" style="margin:0 0 12px"><button type="button" class="chip${seState.cls ? '' : ' on'}" data-secls="">সব</button>${clsKeys.map(c => `<button type="button" class="chip${seState.cls === c ? ' on' : ''}" data-secls="${esc(c)}">${esc(c)} (${toBn(byCls[c])})</button>`).join('')}</div>
       <input class="a-in" id="seQ" type="search" placeholder="নাম বা রোল দিয়ে খুঁজুন" value="${esc(seState.q)}">
+      <div class="se-bulk">${seState.cls ? `<button type="button" class="a-btn danger sm" id="seDelCls">🗑️ ${esc(seState.cls)} শ্রেণির সবাইকে মুছুন</button>` : ''}<button type="button" class="a-btn danger sm" id="seDelAll">🗑️ সব শিক্ষার্থী একসাথে মুছুন</button></div>
       <div id="seList"></div>` : '<div class="empty"><span class="e">📭</span><b>এই সালে এখনো কোনো পরীক্ষার্থী নেই</b>উপরে ফাইল আপলোড করুন বা একজন একজন করে যোগ করুন।</div>'}
     </div>` : '<div class="panel"><div class="empty"><span class="e">👆</span><b>আগে একটি সাল যোগ করুন</b>যেমন ২০২৭ লিখে "সাল যোগ করুন" চাপুন।</div></div>'}`;
   if(y && list.length) drawSeList();
@@ -3768,6 +3829,16 @@ document.addEventListener('click', async e => {
   }
 });
 
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if(!t || !$('v-seat').contains(t) || !(t.id === 'seDelAll' || t.id === 'seDelCls')) return;
+  const y = seState.year, all = t.id === 'seDelAll', list = Store.seatList(y), keys = all ? list.map(x => x.k) : list.filter(({ r }) => r.cls === seState.cls).map(x => x.k);
+  if(!keys.length) return toast('মোছার মতো কেউ নেই', 'err');
+  if(!await askConfirm({ title:all ? 'সব শিক্ষার্থী মুছে ফেলবেন?' : seState.cls + ' শ্রেণির সবাইকে মুছবেন?', icon:'🗑️', tone:'danger', confirmText:'হ্যাঁ, মুছুন', message:all ? 'এই সালের পরীক্ষার্থী তালিকা, তৈরি করা সিট বণ্টন এবং পাবলিক প্রকাশ মুছে যাবে। কেন্দ্র ও কক্ষের তথ্য থাকবে। এটি ফেরানো যাবে না।' : 'এই শ্রেণির সব পরীক্ষার্থী মুছে যাবে। সিট বণ্টন নতুন করে তৈরি করতে হবে। এটি ফেরানো যাবে না।', items:[y + ' সাল', toBn(keys.length) + ' জন']})) return;
+  const ok = all ? Store.clearSeat(y) : Store.deleteSeatBulk(y, keys);
+  if(!ok){ Store.reload(); return toast('মুছে ফেলা যায়নি', 'err'); }
+  if(!all) seState.cls = '';
+  Store.log('সিট প্ল্যান ' + y + ': ' + toBn(keys.length) + ' জন শিক্ষার্থী মুছে ফেলা হয়েছে'); renderSeat(); toast(toBn(keys.length) + ' জন মুছে ফেলা হয়েছে'); refreshPublic();
+});
 /* ---------- পরীক্ষা কেন্দ্র, কক্ষ ও আসন ---------- */
 const ceId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ceInt = (v, max) => { const n = parseInt(toAscii(String(v)).replace(/[^\d]/g, ''), 10); return Number.isFinite(n) && n >= 0 && n <= max ? n : NaN; };
@@ -4109,6 +4180,9 @@ function renderPlan(){
     <button type="button" class="a-btn sm" id="plBack">‹ সিট প্ল্যান ড্যাশবোর্ডে ফিরুন</button>
     <div class="se-hero" style="margin-top:12px"><div class="se-ic">🪑</div><div><h2>বেঞ্চ ও স্বয়ংক্রিয় সিট বণ্টন</h2><p>এক বেঞ্চে একই শ্রেণির দুজন বসবে না, এই নিয়মে পরীক্ষার্থীদের কেন্দ্র ও কক্ষ অনুযায়ী বসানো হয়।</p></div></div>
     <div class="panel"><h3>📅 পরীক্ষার সাল</h3><select class="a-in" id="seYear" aria-label="সাল">${ys.map(v => `<option value="${esc(v.label)}"${v.label === y ? ' selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div>
+    <div class="panel"><h3>🌐 পাবলিক সাইটে "সিট প্ল্যান দেখুন"</h3>
+      ${Store.seatPublished(y) ? '<div class="ce-cap ok">✅ প্রকাশিত: শিক্ষার্থীরা সাইটের মেনু থেকে রোল দিয়ে নিজের আসন ও প্রোফাইল দেখতে পারছে।</div><button type="button" class="a-btn danger" id="plUnpub">প্রকাশ বন্ধ করুন</button>' : `<p class="hint">প্রকাশ করলে পাবলিক সাইটের মেনুতে "সিট প্ল্যান দেখুন" আসবে। শিক্ষার্থী রোল দিলে ছবি, নাম, শ্রেণি, কেন্দ্র, কক্ষ, বেঞ্চ ও আসন দেখবে। ${plan ? '' : '<b>আগে সিট প্ল্যান তৈরি করুন।</b>'}</p><button type="button" class="a-btn primary" id="plPub"${plan ? '' : ' disabled'}>🌐 পাবলিক সাইটে প্রকাশ করুন</button>`}
+    </div>
     <div class="panel"><h3>⚙️ সেটিং</h3>
       <div class="ce-form">
         <label>ডিফল্ট: এক বেঞ্চে কতজন <small>(যে কক্ষে আলাদা দেওয়া নেই; কক্ষ অনুযায়ী আলাদা দিতে কেন্দ্র ও কক্ষ পেইজে যান)</small><input class="a-in" id="plBs" inputmode="numeric" maxlength="2" value="${toBn(bs)}"></label>
@@ -4139,6 +4213,12 @@ document.addEventListener('click', async e => {
   if(t.id === 'seGoPlan'){ seState.view = 'plan'; renderSeat(); window.scrollTo(0, 0); }
   else if(t.id === 'plSlipAll') plSlip(plRooms(seState.year), seState.year);
   else if(t.dataset.plslip){ const [cid, nm] = t.dataset.plslip.split('|'); plSlip(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
+  else if(t.id === 'plPub' || t.id === 'plUnpub'){
+    const on = t.id === 'plPub', y = seState.year;
+    if(on && !await askConfirm({ title:'পাবলিক সাইটে প্রকাশ করবেন?', icon:'🌐', tone:'warn', confirmText:'হ্যাঁ, প্রকাশ করুন', message:'রোল নম্বর জানা থাকলে যে কেউ ওই শিক্ষার্থীর নাম, ছবি, শ্রেণি ও আসনের তথ্য দেখতে পাবে।', items:[y + ' সাল', toBn(Store.seatCount(y)) + ' জন শিক্ষার্থী'] })) return;
+    if(!Store.setSeatPublished(y, on)){ Store.reload(); return toast('সংরক্ষণ করা যায়নি', 'err'); }
+    Store.log('সিট প্ল্যান ' + y + ': পাবলিক সাইটে ' + (on ? 'প্রকাশ' : 'প্রকাশ বন্ধ')); renderPlan(); refreshPublic(); toast(on ? 'প্রকাশিত হয়েছে' : 'প্রকাশ বন্ধ হয়েছে');
+  }
   else if(t.id === 'plDoorAll') plDoor(plRooms(seState.year), seState.year);
   else if(t.dataset.pldoor){ const [cid, nm] = t.dataset.pldoor.split('|'); plDoor(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
   else if(t.id === 'plPrintAll') plPrint(plRooms(seState.year), seState.year);
@@ -4175,12 +4255,46 @@ function closeMenu(){ const b = $('pmBtn'); if(b){ b.setAttribute('aria-expanded
 $('pmBtn').addEventListener('click', e => { e.stopPropagation(); const open = $('pmPop').hidden; $('pmPop').hidden = !open; $('pmBtn').setAttribute('aria-expanded', String(open)); });
 document.addEventListener('click', e => { if(!e.target.closest('.pm')) closeMenu(); else if(e.target.closest('.pm-pop a')) closeMenu(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+/* ---------- পাবলিক: সিট প্ল্যান দেখুন ---------- */
+function fillSeatView(){
+  const sel = $('svYear'), keep = sel.value, ls = Store.seatPubLabels().sort((a, b) => b.localeCompare(a));
+  sel.innerHTML = ls.map(l => `<option value="${esc(l)}">${esc(l)} সালের পরীক্ষা</option>`).join('') || '<option value="">এখনো প্রকাশিত হয়নি</option>';
+  if(keep && ls.includes(keep)) sel.value = keep; sel.style.display = ls.length > 1 ? '' : 'none';
+  $('svGo').disabled = !ls.length; $('svRoll').disabled = !ls.length;
+  if(!ls.length) $('svErr').textContent = Cloud.on && Cloud.state() === 'loading' ? 'লোড হচ্ছে…' : 'সিট প্ল্যান এখনো প্রকাশিত হয়নি।';
+}
+function svProfile(rec, y){
+  const ini = (rec.name || '?').trim().charAt(0), seated = !!rec.room;
+  const side = seated ? (rec.bs === 2 ? (rec.pos === 1 ? 'বাম পাশ' : 'ডান পাশ') : rec.bs === 3 ? ['বাম পাশ', 'মাঝখানে', 'ডান পাশ'][rec.pos - 1] : toBn(rec.pos) + 'ম আসন') : '';
+  $('svOut').innerHTML = `<div class="sv-card"><div class="sv-top">${esc(siteCfg().examName || 'বৃত্তি পরীক্ষা')}<small>${esc(y)} • আসন তথ্য</small></div>
+    <div class="sv-av"><span class="ini" id="svIni">${esc(ini)}</span></div>
+    <div class="sv-nm">${esc(rec.name)}</div>
+    <div class="sv-ch"><span>শ্রেণি: ${esc(rec.cls)}</span><span>রোল: ${esc(toBn(rec.roll))}</span></div>
+    ${seated ? `<div class="sv-seat"><div class="w"><small>পরীক্ষা কেন্দ্র</small><b>${esc(rec.centre)}</b></div><div><small>কক্ষ</small><b>${esc(rec.room)}</b></div><div><small>বেঞ্চ নম্বর</small><b>${esc(toBn(rec.bench))}</b></div><div class="w"><small>আপনার আসন</small><b>${esc(side)}</b></div></div>` : '<div class="sv-none">আপনার আসন এখনো নির্ধারিত হয়নি। পরে আবার দেখুন বা কর্তৃপক্ষের সাথে যোগাযোগ করুন।</div>'}</div>`;
+  if(rec.photo){ const img = new Image(); img.alt = rec.name; loadImgChain(img, rec.photo, null, () => { const av = document.querySelector('.sv-av'); if(av){ const i = $('svIni'); if(i) i.replaceWith(img); } }); }
+}
+async function svSearch(){
+  const y = $('svYear').value, roll = normalize($('svRoll').value), err = $('svErr'); err.textContent = ''; $('svOut').innerHTML = '';
+  if(!y) return; if(!roll || !isNumeric(roll)){ err.textContent = 'সঠিক রোল নম্বর লিখুন।'; return; }
+  const b = $('svGo'); b.disabled = true; b.textContent = 'খোঁজা হচ্ছে…';
+  try{
+    const rec = Store.cloudMode() === 'public' ? await Cloud.getSeat(y, roll) : Store.seatRec(y, roll);
+    if(!rec) err.textContent = 'এই রোল নম্বরে কোনো তথ্য পাওয়া যায়নি। রোল নম্বর আবার দেখে নিন।'; else svProfile(rec, y);
+  }catch(e){ console.error(e); err.textContent = 'সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।'; }
+  b.disabled = false; b.textContent = '🔍 সিট দেখুন';
+}
+$('svGo').addEventListener('click', svSearch);
+$('svRoll').addEventListener('keydown', e => { if(e.key === 'Enter') svSearch(); });
+
 function route(){
   if(location.hash === '#preview') showTranscript(SAMPLE_RESULT, '২০২৫', true);
   else if(transcriptSample || (document.body.classList.contains('tmode') && location.hash !== '#result')) hideTranscript();
   const admin = location.hash === '#admin';
   document.body.classList.toggle('page-result', location.hash === '#result');
   document.body.classList.toggle('page-papers', location.hash === '#papers');
+  document.body.classList.toggle('page-seatv', location.hash === '#seatview');
+  $('pmSeat').hidden = !Store.seatPubLabels().length;
+  if(location.hash === '#seatview') fillSeatView();
   $('publicSite').hidden = admin;
   renderPromo();
   $('adminApp').hidden = !admin;
@@ -4188,7 +4302,7 @@ function route(){
   $('adminShell').hidden = !authed;
   document.title = admin ? 'এডমিন | স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন' : (window.__pubTitle || PUBLIC_TITLE);
   closeMenu();
-  const tgt = location.hash.length > 1 && !['#admin', '#result', '#home', '#preview', '#papers'].includes(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  const tgt = location.hash.length > 1 && !['#admin', '#result', '#home', '#preview', '#papers', '#seatview'].includes(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if(tgt) tgt.scrollIntoView(); else window.scrollTo({top:0});
   if(admin && !authed) setTimeout(() => $('loginId').focus(), 50);
   if(admin && Cloud.on && !authed) Cloud.ensureAdmin();
@@ -4249,7 +4363,7 @@ function gateMode(){
   $('loginBtn').textContent = su ? 'সেটআপ সম্পন্ন করুন' : 'লগিন করুন';
   if(Cloud.on && Cloud.why() === 'file') $('loginErr').textContent = 'এই ফাইলটি ফোনের ফাইল থেকে সরাসরি খুললে লগিন হবে না। সাইটটি হোস্টিং-এ (https লিংকে) তুলে সেই লিংক দিয়ে খুলুন।';
 }
-function refreshPublic(){ applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); fitBanner(); }
+function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); fitBanner(); }
 route();
 Cloud.start();
 </script>
