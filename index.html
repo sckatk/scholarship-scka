@@ -4024,46 +4024,59 @@ function plPrint(rooms, y){
   if(!rooms.length) return toast('প্রিন্ট করার মতো কক্ষ নেই', 'err');
   const allCls = [...new Set(Store.seatList(y).map(({ r }) => r.cls))].sort(plClsCmp), col = c => PL_COL[allCls.indexOf(c) % PL_COL.length];
   const st = c => { const x = col(c); return `--bg:${x[0]};--bd:${x[1]};--fg:${x[2]}`; };
-  const N = rooms.length, BLK = 8;
-  const pages = rooms.map((R, pi) => {
+  const BLK = 8, PITCH = 11.8;   /* মিমি: প্রতি বেঞ্চের উচ্চতা (ঘর + ফাঁক) */
+  const pg = [];   /* সব কক্ষের সব পাতা: প্রথমে তৈরি করে পরে মোট পৃষ্ঠা সংখ্যা বসানো হয় */
+  rooms.forEach(R => {
     const cc = {}; R.benches.forEach(x => x.slots.forEach(r => { if(r){ const o = cc[r.cls] = cc[r.cls] || { n:0, lo:Infinity, hi:-Infinity }; const v = parseFloat(r.roll); o.n++; o.lo = Math.min(o.lo, v); o.hi = Math.max(o.hi, v); } }));
-    const keys = Object.keys(cc).sort(plClsCmp);
+    const keys = Object.keys(cc).sort(plClsCmp), nCards = keys.length + 1;
     const cards = keys.map(k => `<div class="cd" style="${st(k)}"><div><b>${esc(k)} শ্রেণি</b><span>রোল ${toBn(cc[k].lo)}–${toBn(cc[k].hi)}</span></div><em>${toBn(cc[k].n)}<small>জন</small></em></div>`).join('')
       + `<div class="cd tot"><div><b>মোট পরীক্ষার্থী</b><span>${toBn(keys.length)}টি শ্রেণি • বেঞ্চে ${toBn(R.bs)} জন</span></div><em>${toBn(R.count)}<small>জন</small></em></div>`;
     const blocks = []; let at = 0;
     (R.blocks && R.blocks.length ? R.blocks : []).forEach(n => { if(at < R.benches.length){ blocks.push(R.benches.slice(at, at + n)); at += n; } });
     while(at < R.benches.length){ blocks.push(R.benches.slice(at, at + BLK)); at += BLK; }
-    const bl = blocks.map((bb, bi) => `<div class="bk" style="--n:${R.bs}"><div class="bt">ব্লক ${toBn(bi + 1)} <small>(বেঞ্চ ${toBn(bb[0].b)}–${toBn(bb[bb.length - 1].b)})</small></div>
+    /* A4 portrait (ভেতরে ~১৯৪×২৮১ মিমি): কয় কলাম ও কয় সারি ব্লক এক পাতায় ধরে */
+    const minW = R.bs * 20 + 16, cols = Math.max(1, Math.min(blocks.length, Math.floor(198 / (minW + 4))));
+    const maxB = Math.max(...blocks.map(b => b.length)), rowH = 17 + maxB * PITCH + 4;
+    const cardsH = Math.ceil(nCards / 5) * 17 + 4, avail = 281 - 56 - cardsH - 12;
+    const rowsPer = Math.max(1, Math.floor(avail / rowH)), per = cols * rowsPer;
+    const bl = (bb, bi) => `<div class="bk" style="--n:${R.bs}"><div class="bt">ব্লক ${toBn(bi + 1)} <small>(বেঞ্চ ${toBn(bb[0].b)}–${toBn(bb[bb.length - 1].b)})</small></div>
       <div class="gr"><span></span>${Array.from({ length:R.bs }, (_, i) => `<span class="ph">${esc(plLbl(i + 1, R.bs))}</span>`).join('')}
-      ${bb.map(x => `<i>${toBn(x.b)}</i>` + x.slots.map(r => r ? `<div class="c" style="${st(r.cls)}"><b>${esc(toBn(r.roll))}</b><small>${esc(r.name)}</small></div>` : '<div class="c e">ফাঁকা</div>').join('')).join('')}</div></div>`).join('');
-    return `<section><div class="top"><div class="lg">SCKA</div><div class="tt"><h1>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন</h1><p>এস.সি.কে.এ. মেধা অন্বেষণ বৃত্তি পরীক্ষা – ${esc(y)} • পরীক্ষার্থীদের আসন বিন্যাস</p></div><div class="pl">${esc(R.centre)}</div><div class="pl g">${esc(R.room)}</div></div>
+      ${bb.map(x => `<i>${toBn(x.b)}</i>` + x.slots.map(r => r ? `<div class="c" style="${st(r.cls)}"><b>${esc(toBn(r.roll))}</b><small>${esc(r.name)}</small></div>` : '<div class="c e">ফাঁকা</div>').join('')).join('')}</div></div>`;
+    const np = Math.max(1, Math.ceil(blocks.length / per));
+    for(let k = 0; k < np; k++){
+      const part = blocks.slice(k * per, (k + 1) * per);
+      pg.push({ R, k, np, cards, cols, html:part.map((bb, i) => bl(bb, k * per + i)).join('') });
+    }
+  });
+  const N = pg.length;
+  const pages = pg.map((P, pi) => `<section><div class="top"><div class="lg">SCKA</div><div class="tt"><h1>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন</h1><p>এস.সি.কে.এ. মেধা অন্বেষণ বৃত্তি পরীক্ষা – ${esc(y)} • পরীক্ষার্থীদের আসন বিন্যাস</p></div></div>
     <div class="stripe"><u></u><u></u><u></u><u></u></div>
-    <div class="cds">${cards}</div><div class="bks">${bl}</div>
-    <div class="ft"><span>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন • বাহারছড়া, টেকনাফ</span><b>${esc(R.centre)} • ${esc(R.room)}</b><span>পৃষ্ঠা ${toBn(pi + 1)}/${toBn(N)}</span></div></section>`;
-  }).join('');
+    <div class="rm"><div class="c1">${esc(P.R.centre)}</div><div class="c2">${esc(P.R.room)}</div></div>
+    <div class="cds">${P.cards}</div><div class="bks" style="--cols:${P.cols}">${P.html}</div>
+    <div class="ft"><span>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন • বাহারছড়া, টেকনাফ</span><b>${esc(P.R.centre)} • ${esc(P.R.room)}${P.np > 1 ? ' (অংশ ' + toBn(P.k + 1) + '/' + toBn(P.np) + ')' : ''}</b><span>পৃষ্ঠা ${toBn(pi + 1)}/${toBn(N)} • সংস্করণ ২</span></div></section>`).join('');
   const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>আসন বিন্যাস ${esc(y)}</title><style>
-  @page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{font-family:'Noto Sans Bengali','Hind Siliguri','Kalpurush',sans-serif;margin:0;color:#10231b;background:#fff}
-  section{page-break-after:always;padding:0;min-height:195mm;display:flex;flex-direction:column}section:last-child{page-break-after:auto}
-  .top{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#033d2e,#0a6b4f);color:#fff;padding:12px 18px;border-radius:14px 14px 0 0}
-  .lg{width:58px;height:58px;border-radius:14px;background:#fff;color:#065f46;font-weight:800;font-size:15px;display:grid;place-items:center;border:3px solid #e6bf55;flex:none}
-  .tt{flex:1;min-width:0}.tt h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:.2px}.tt p{margin:3px 0 0;font-size:13px;opacity:.92}
-  .pl{background:#fff;color:#065f46;font-weight:800;font-size:17px;padding:9px 18px;border-radius:99px;max-width:260px;text-align:center}.pl.g{background:#f6d365;color:#4a3300;font-size:22px}
-  .stripe{display:flex;height:6px}.stripe u{flex:1}.stripe u:nth-child(1){background:#f08a24}.stripe u:nth-child(2){background:#3b82f6}.stripe u:nth-child(3){background:#2fa86a}.stripe u:nth-child(4){background:#ec4899}
-  .cds{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
-  .cd{flex:1;min-width:150px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--bd);border-left:7px solid var(--bd);color:var(--fg)}
-  .cd b{display:block;font-size:15px}.cd span{font-size:12.5px;font-weight:600}.cd em{font-style:normal;font-size:30px;font-weight:800;line-height:1;text-align:center}.cd em small{display:block;font-size:10px;font-weight:500}
+  section{page-break-after:always;break-after:page;height:274mm;overflow:hidden;display:flex;flex-direction:column}section:last-child{page-break-after:auto;break-after:auto}
+  .top{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#033d2e,#0a6b4f);color:#fff;padding:10px 14px;border-radius:12px 12px 0 0}
+  .lg{width:48px;height:48px;border-radius:12px;background:#fff;color:#065f46;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #e6bf55;flex:none}
+  .tt{flex:1;min-width:0}.tt h1{margin:0;font-size:20px;line-height:1.2}.tt p{margin:2px 0 0;font-size:11.5px;opacity:.92}
+  .stripe{display:flex;height:5px}.stripe u{flex:1}.stripe u:nth-child(1){background:#f08a24}.stripe u:nth-child(2){background:#3b82f6}.stripe u:nth-child(3){background:#2fa86a}.stripe u:nth-child(4){background:#ec4899}
+  .rm{display:flex;gap:8px;margin:8px 0 6px;align-items:stretch}.c1{flex:1;background:#e8f3ee;color:#065f46;font-weight:800;font-size:15px;padding:8px 14px;border-radius:10px;display:flex;align-items:center}.c2{background:#f6d365;color:#4a3300;font-weight:800;font-size:20px;padding:6px 20px;border-radius:10px;display:flex;align-items:center}
+  .cds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px}
+  .cd{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px;border-radius:9px;background:var(--bg);border:1.2px solid var(--bd);border-left:5px solid var(--bd);color:var(--fg);min-height:15mm}
+  .cd b{display:block;font-size:11px;line-height:1.2}.cd span{font-size:9px;font-weight:600}.cd em{font-style:normal;font-size:20px;font-weight:800;line-height:1;text-align:center}.cd em small{display:block;font-size:8px;font-weight:500}
   .cd.tot{background:#064e3b;border-color:#064e3b;color:#fff}
-  .bks{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;flex:1}
-  .bk{border:1.5px solid #c9d6d0;border-radius:12px;padding:8px 10px 10px;flex:0 0 auto;width:calc(var(--n)*86px + 34px);max-width:100%;break-inside:avoid}
-  .bt{font-size:12.5px;font-weight:700;text-align:center;margin-bottom:6px}.bt small{font-weight:500;color:#566}
-  .gr{display:grid;grid-template-columns:16px repeat(var(--n),1fr);gap:5px;align-items:stretch}
-  .ph{background:#0a6b4f;color:#fff;font-size:11.5px;font-weight:700;text-align:center;border-radius:6px;padding:3px 0}
-  .gr i{font-style:normal;font-size:10px;color:#667;align-self:center}
-  .c{background:var(--bg);border:1.5px solid var(--bd);color:var(--fg);border-radius:8px;text-align:center;padding:3px 2px;min-height:38px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-  .c b{font-size:19px;line-height:1.1}.c small{font-size:8.5px;line-height:1.1;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-  .c.e{background:#fff;border:1.5px dashed #bbb;color:#aaa;font-size:11px}
-  .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #ccd;margin-top:10px;padding-top:6px;font-size:11px;color:#556}.ft b{color:#8b3a00}
+  .bks{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4mm;align-items:start;align-content:start;flex:1}
+  .bk{border:1.2px solid #c9d6d0;border-radius:10px;padding:6px 7px 8px;break-inside:avoid}
+  .bt{font-size:11px;font-weight:700;text-align:center;margin-bottom:5px}.bt small{font-weight:500;color:#566}
+  .gr{display:grid;grid-template-columns:12px repeat(var(--n),1fr);gap:1.2mm;align-items:stretch}
+  .ph{background:#0a6b4f;color:#fff;font-size:10px;font-weight:700;text-align:center;border-radius:5px;padding:2px 0}
+  .gr i{font-style:normal;font-size:9px;color:#667;align-self:center}
+  .c{background:var(--bg);border:1.2px solid var(--bd);color:var(--fg);border-radius:7px;text-align:center;padding:1px 2px;height:10.6mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  .c b{font-size:15px;line-height:1.1}.c small{font-size:7.5px;line-height:1.1;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c.e{background:#fff;border:1.2px dashed #bbb;color:#aaa;font-size:10px}
+  .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #ccd;margin-top:6px;padding-top:5px;font-size:10px;color:#556}.ft b{color:#8b3a00}
   </style></head><body>${pages}</body></html>`;
   let f = document.getElementById('plPrintFrame'); if(f) f.remove();
   f = document.createElement('iframe'); f.id = 'plPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
