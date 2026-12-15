@@ -4179,6 +4179,47 @@ function plDoor(rooms, y){
   f = document.createElement('iframe'); f.id = 'plPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.srcdoc = html; f.onload = () => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('প্রিন্ট খোলা যায়নি', 'err'); } };
 }
+function plAtt(rooms, y){
+  if(!rooms.length) return toast('প্রিন্ট করার মতো কক্ষ নেই', 'err');
+  const PER = 22, pages = [];
+  rooms.forEach(R => {
+    const st = []; R.benches.forEach(b => b.slots.forEach(r => { if(r) st.push(r); }));
+    [...new Set(st.map(r => r.cls))].sort(plClsCmp).forEach(k => {
+      const list = st.filter(r => r.cls === k).sort((a, b) => (parseInt(a.roll, 10) - parseInt(b.roll, 10)) || String(a.roll).localeCompare(String(b.roll)));
+      const n = Math.max(1, Math.ceil(list.length / PER));
+      for(let i = 0; i < n; i++) pages.push({ R, k, total:list.length, rows:list.slice(i * PER, (i + 1) * PER), start:i * PER, last:i === n - 1 });
+    });
+  });
+  if(!pages.length) return toast('কোনো শিক্ষার্থী নেই', 'err');
+  const N = pages.length, nm = (R) => esc(R.centre);
+  const body = pages.map((P, pi) => {
+    const rows = []; for(let i = 0; i < PER; i++){ const r = P.rows[i]; rows.push(`<tr><td class="c">${r ? esc(toBn(P.start + i + 1)) : ''}</td><td class="c b">${r ? esc(toBn(r.roll)) : ''}</td><td>${r ? esc(r.name) : ''}</td><td></td><td></td></tr>`); }
+    return `<section><div class="top"><div class="lg">SCKA</div><div class="tt"><h1>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন</h1><p>এস.সি.কে.এ. মেধা অন্বেষণ বৃত্তি পরীক্ষা – ${esc(y)}</p></div><div class="tg">উপস্থিতি শিট</div></div>
+    <div class="info"><span>কেন্দ্র: <b>${nm(P.R)}</b></span><span>কক্ষ: <b>${esc(P.R.room)}</b></span><span>শ্রেণি: <b>${esc(P.k)}</b></span><span>মোট: <b>${esc(toBn(P.total))} জন</b></span></div>
+    <div class="dt"><span>তারিখ: ……………………</span><span>বিষয়: ……………………………</span></div>
+    <table><thead><tr><th style="width:11mm">ক্রমিক</th><th style="width:20mm">রোল</th><th>নাম</th><th style="width:48mm">স্বাক্ষর</th><th style="width:26mm">খাতা নম্বর</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <div class="sg">${P.last ? '<span>উপস্থিত: ………… জন</span><span>অনুপস্থিত: ………… জন</span><span>কক্ষ পরিদর্শকের স্বাক্ষর: ……………………</span>' : '<span>চলবে…</span>'}</div>
+    <div class="ft"><span>স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন • বাহারছড়া, টেকনাফ</span><span>পৃষ্ঠা ${esc(toBn(pi + 1))}/${esc(toBn(N))}</span></div></section>`;
+  }).join('');
+  const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>উপস্থিতি শিট ${esc(y)}</title><style>
+  @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:'Noto Sans Bengali','Hind Siliguri','Kalpurush',sans-serif;margin:0;color:#000}
+  section{page-break-after:always;height:274mm;overflow:hidden;display:flex;flex-direction:column}section:last-child{page-break-after:auto}
+  .top{display:flex;align-items:center;gap:12px;border:2px solid #000;padding:8px 12px;border-radius:10px}
+  .lg{width:44px;height:44px;border:2.5px solid #000;border-radius:10px;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+  .tt{flex:1}.tt h1{margin:0;font-size:19px}.tt p{margin:2px 0 0;font-size:12px}
+  .tg{border:2px solid #000;border-radius:8px;padding:5px 12px;font-weight:800;font-size:15px;background:#000;color:#fff}
+  .info{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}.info span{flex:1;border:1.5px solid #000;border-radius:8px;padding:4px 8px;font-size:13px;white-space:nowrap}.info b{font-size:14px}
+  .dt{display:flex;justify-content:space-between;font-size:12px;margin:4px 2px 6px}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1.3px solid #000;height:9.6mm;padding:0 6px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  th{background:#e5e5e5;height:8mm;font-size:12px}td.c{text-align:center}td.b{font-weight:800;font-size:15px}
+  .sg{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px}
+  .ft{margin-top:auto;display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:4px;font-size:10px}
+  </style></head><body>${body}</body></html>`;
+  let f = document.getElementById('plPrintFrame'); if(f) f.remove();
+  f = document.createElement('iframe'); f.id = 'plPrintFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  f.srcdoc = html; f.onload = () => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('প্রিন্ট খোলা যায়নি', 'err'); } };
+}
 /* সাদা-কালো স্লিপ: প্রতিটি শ্রেণির আলাদা বর্ডার, ব্যান্ড-প্যাটার্ন, চিহ্ন ও রোলের ধরন (রঙিন প্রিন্টার ছাড়াও চেনা যায়) */
 const PL_SYM = ['●', '■', '▲', '◆', '★', '✚', '▼', '♦'];
 function plSlip(rooms, y){
@@ -4241,7 +4282,8 @@ function renderPlan(){
     ${unList.length ? `<div class="panel"><h3>⚠️ আসন পায়নি (${toBn(unList.length)} জন)</h3><p class="hint">আসন সংখ্যা কম, অথবা একই শ্রেণির শিক্ষার্থী বেশি হওয়ায় একই বেঞ্চে বসানো যায়নি। আসন বা কক্ষ বাড়ান, তারপর আবার তৈরি করুন।</p><div class="pl-un">${unList.slice(0, 60).map(({ r }) => `<span>${esc(r.roll)} ${esc(r.name)} (${esc(r.cls)})</span>`).join('')}${unList.length > 60 ? '<span>…আরও ' + toBn(unList.length - 60) + ' জন</span>' : ''}</div></div>` : ''}
     <div class="panel"><h3>🔎 শিক্ষার্থীর সিট খুঁজুন</h3><input class="a-in" id="plQ" type="search" placeholder="নাম বা রোল"><div id="plFind"></div></div>
     ${(() => { const RS = plRooms(y), by = {}; RS.forEach(R => { (by[R.cid] = by[R.cid] || []).push(R); }); return `<div class="panel"><button type="button" class="a-btn primary" id="plPrintAll">🖨️ সব কক্ষ প্রিন্ট করুন (আসন বিন্যাস)</button></div><div class="panel"><h3>🚪 দরজার রোল তালিকা</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plDCls"${seState.dcls === false ? '' : ' checked'}> শ্রেণি অনুযায়ী আলাদা করে দেখান</label><label class="pl-ck"><input type="checkbox" id="plDSplit"${seState.dsplit ? ' checked' : ''}> জোড় ও বিজোড় রোল আলাদা করে দেখান</label><button type="button" class="a-btn primary" id="plDoorAll">🚪 সব কক্ষের দরজার তালিকা প্রিন্ট</button><p class="hint">প্রতিটি কক্ষ আলাদা পাতায়। শুধু একটি কক্ষের জন্য নিচে ওই কক্ষের "🚪 দরজার তালিকা" বাটন চাপুন।</p></div></div>
-<div class="panel"><h3>🎫 শিক্ষার্থী স্লিপ (সাদা-কালো, বেঞ্চে লাগানোর)</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plSloc"${seState.sloc ? ' checked' : ''}> স্লিপে কক্ষ, বেঞ্চ ও পাশও ছোট করে লিখুন</label><button type="button" class="a-btn primary" id="plSlipAll">🎫 সব কক্ষের স্লিপ প্রিন্ট</button><p class="hint">প্রতি A4 পাতায় ৩ কলামে ২৭টি স্লিপ। প্রতিটিতে পরীক্ষার নাম, শ্রেণি ও রোল থাকে। প্রতিটি শ্রেণির বর্ডার, ব্যান্ড ও চিহ্ন আলাদা, তাই সাদা-কালো প্রিন্টেও শ্রেণি চেনা যায়। কক্ষ ও বেঞ্চের ক্রমে সাজানো; ডটেড লাইন বরাবর কাটুন।</p></div></div>` + cs.filter(c => by[c.id]).map(c => `<div class="panel"><h3>🏫 ${esc(c.name)}</h3><button type="button" class="a-btn sm" data-plprc="${c.id}" style="margin-bottom:10px">🖨️ এই কেন্দ্রের সব কক্ষ</button>${by[c.id].map(R => `<details class="pl-room"><summary>${esc(R.room)} <small>${toBn(R.count)} জন • ${toBn(R.benches.length)} বেঞ্চ</small></summary><button type="button" class="a-btn sm" data-plpr="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🖨️ আসন বিন্যাস</button><button type="button" class="a-btn sm" data-pldoor="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🚪 দরজার তালিকা</button><button type="button" class="a-btn sm" data-plslip="${c.id}|${esc(R.room)}" style="margin:0 0 8px">🎫 স্লিপ</button>${R.benches.map(x => `<div class="pl-bench"><b>বেঞ্চ ${toBn(x.b)}</b><div>${x.slots.map((r, i) => `<span><em>${esc(plLbl(i + 1, R.bs))}:</em> ${r ? esc(r.roll) + ' ' + esc(r.name) + ' <i>' + esc(r.cls) + '</i>' : '<i>ফাঁকা</i>'}</span>`).join('')}</div></div>`).join('')}</details>`).join('')}</div>`).join(''); })()}`;
+<div class="panel"><h3>📝 উপস্থিতি শিট</h3><div class="ce-form"><button type="button" class="a-btn primary" id="plAttAll">📝 সব কক্ষের উপস্থিতি শিট প্রিন্ট</button><p class="hint">প্রতি কক্ষে শ্রেণি অনুযায়ী আলাদা পাতা (A4)। কলাম: ক্রমিক, রোল, নাম, স্বাক্ষর, খাতা নম্বর। এক পাতায় ২২ জন; বেশি হলে পরের পাতায় চলে যায়।</p></div></div>
+<div class="panel"><h3>🎫 শিক্ষার্থী স্লিপ (সাদা-কালো, বেঞ্চে লাগানোর)</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plSloc"${seState.sloc ? ' checked' : ''}> স্লিপে কক্ষ, বেঞ্চ ও পাশও ছোট করে লিখুন</label><button type="button" class="a-btn primary" id="plSlipAll">🎫 সব কক্ষের স্লিপ প্রিন্ট</button><p class="hint">প্রতি A4 পাতায় ৩ কলামে ২৭টি স্লিপ। প্রতিটিতে পরীক্ষার নাম, শ্রেণি ও রোল থাকে। প্রতিটি শ্রেণির বর্ডার, ব্যান্ড ও চিহ্ন আলাদা, তাই সাদা-কালো প্রিন্টেও শ্রেণি চেনা যায়। কক্ষ ও বেঞ্চের ক্রমে সাজানো; ডটেড লাইন বরাবর কাটুন।</p></div></div>` + cs.filter(c => by[c.id]).map(c => `<div class="panel"><h3>🏫 ${esc(c.name)}</h3><button type="button" class="a-btn sm" data-plprc="${c.id}" style="margin-bottom:10px">🖨️ এই কেন্দ্রের সব কক্ষ</button>${by[c.id].map(R => `<details class="pl-room"><summary>${esc(R.room)} <small>${toBn(R.count)} জন • ${toBn(R.benches.length)} বেঞ্চ</small></summary><button type="button" class="a-btn sm" data-plpr="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🖨️ আসন বিন্যাস</button><button type="button" class="a-btn sm" data-pldoor="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">🚪 দরজার তালিকা</button><button type="button" class="a-btn sm" data-platt="${c.id}|${esc(R.room)}" style="margin:0 8px 8px 0">📝 উপস্থিতি শিট</button><button type="button" class="a-btn sm" data-plslip="${c.id}|${esc(R.room)}" style="margin:0 0 8px">🎫 স্লিপ</button>${R.benches.map(x => `<div class="pl-bench"><b>বেঞ্চ ${toBn(x.b)}</b><div>${x.slots.map((r, i) => `<span><em>${esc(plLbl(i + 1, R.bs))}:</em> ${r ? esc(r.roll) + ' ' + esc(r.name) + ' <i>' + esc(r.cls) + '</i>' : '<i>ফাঁকা</i>'}</span>`).join('')}</div></div>`).join('')}</details>`).join('')}</div>`).join(''); })()}`;
   }
   host.innerHTML = `
     <button type="button" class="a-btn sm" id="plBack">‹ সিট প্ল্যান ড্যাশবোর্ডে ফিরুন</button>
@@ -4278,6 +4320,8 @@ document.addEventListener('change', e => {
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t || !$('v-seat').contains(t)) return;
   if(t.id === 'seGoPlan'){ seState.view = 'plan'; renderSeat(); window.scrollTo(0, 0); }
+  else if(t.id === 'plAttAll') plAtt(plRooms(seState.year), seState.year);
+  else if(t.dataset.platt){ const [cid, nm] = t.dataset.platt.split('|'); plAtt(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
   else if(t.id === 'plSlipAll') plSlip(plRooms(seState.year), seState.year);
   else if(t.dataset.plslip){ const [cid, nm] = t.dataset.plslip.split('|'); plSlip(plRooms(seState.year).filter(R => R.cid === cid && R.room === nm), seState.year); }
   else if(t.id === 'plPub' || t.id === 'plUnpub'){
