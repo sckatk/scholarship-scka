@@ -4058,10 +4058,15 @@ function seArrange(list, cs, bs){
     let rem = room.seats || 0, b = 0, left = pool.length;
     while(rem > 0 && left > 0){
       const k = Math.min(rb, rem);
-      const cls = Object.keys(q).filter(x => q[x].length).sort((x, y) => q[y].length - q[x].length || x.localeCompare(y, 'bn')).slice(0, k);
-      if(!cls.length) break;
+      const used = new Set(), pick = [];
+      Object.keys(q).filter(x => q[x].length).sort((x, y) => q[y].length - q[x].length || x.localeCompare(y, 'bn')).forEach(x => {
+        if(pick.length >= k) return;
+        const j = q[x].findIndex(r => !seInst(r) || !used.has(seInst(r))); if(j < 0) return;
+        const r = q[x].splice(j, 1)[0]; if(seInst(r)) used.add(seInst(r)); pick.push(r);
+      });
+      if(!pick.length) break;
       b++; benches++;
-      cls.forEach((x, i) => { const r = q[x].shift(); a[r.roll] = [c.id, room.id, b, i + 1]; left--; });
+      pick.forEach((r, i) => { a[r.roll] = [c.id, room.id, b, i + 1]; left--; });
       rem -= k;
     }
     rest = rest.filter(x => !a[x.r.roll]);
@@ -4069,8 +4074,8 @@ function seArrange(list, cs, bs){
   return { a, un:rest.map(x => x.r.roll), benches, rbs };
 }
 function plCheck(plan, list){
-  const cls = {}; list.forEach(({ r }) => { cls[r.roll] = r.cls; }); const seen = {}; let bad = 0;
-  Object.entries(plan.a).forEach(([roll, v]) => { const k = v[0] + '|' + v[1] + '|' + v[2], c = cls[roll]; (seen[k] = seen[k] || new Set()); if(seen[k].has(c)) bad++; seen[k].add(c); });
+  const cls = {}, ins = {}; list.forEach(({ r }) => { cls[r.roll] = r.cls; ins[r.roll] = seInst(r); }); const seen = {}, seenI = {}; let bad = 0;
+  Object.entries(plan.a).forEach(([roll, v]) => { const k = v[0] + '|' + v[1] + '|' + v[2], c = cls[roll], i = ins[roll]; (seen[k] = seen[k] || new Set()); (seenI[k] = seenI[k] || new Set()); if(seen[k].has(c)) bad++; seen[k].add(c); if(i){ if(seenI[k].has(i)) bad++; seenI[k].add(i); } });
   return bad;
 }
 /* পাশের বেঞ্চে (আগে-পরে) একই শ্রেণি ও একই প্রতিষ্ঠানের শিক্ষার্থী কতগুলো জায়গায় */
@@ -4299,9 +4304,9 @@ function renderPlan(){
       <div><b>${toBn(unList.length)}</b><span>আসন পায়নি</span></div>
       <div><b>${toBn(plan.benches)}</b><span>বেঞ্চ ব্যবহৃত</span></div>
     </div>
-    <div class="ce-cap ${bad ? 'bad' : 'ok'}">${bad ? '⚠️ ' + toBn(bad) + 'টি জায়গায় একই বেঞ্চে একই শ্রেণি আছে' : '✅ কোনো বেঞ্চে একই শ্রেণির দুজন নেই'}</div>
+    <div class="ce-cap ${bad ? 'bad' : 'ok'}">${bad ? '⚠️ ' + toBn(bad) + 'টি জায়গায় একই বেঞ্চে একই শ্রেণি/প্রতিষ্ঠান আছে' : '✅ কোনো বেঞ্চে একই শ্রেণির বা একই প্রতিষ্ঠানের দুজন নেই'}</div>
     ${hasInst ? `<div class="ce-cap ${near ? 'bad' : 'ok'}">${near ? '⚠️ ' + toBn(near) + 'টি জায়গায় পাশের বেঞ্চে একই শ্রেণি ও একই প্রতিষ্ঠানের শিক্ষার্থী আছে (আসন কম বা একই প্রতিষ্ঠানের সংখ্যা বেশি হওয়ায় এড়ানো যায়নি)' : '✅ একই শ্রেণি ও একই প্রতিষ্ঠানের কেউ পাশাপাশি বসেনি'}</div>` : '<div class="ce-cap bad">ℹ️ শিক্ষার্থীর "প্রতিষ্ঠান" তথ্য নেই, তাই প্রতিষ্ঠান অনুযায়ী আলাদা করা হয়নি। তালিকায় প্রতিষ্ঠান যোগ করে আবার সিট প্ল্যান তৈরি করুন।</div>'}
-    ${unList.length ? `<div class="panel"><h3>⚠️ আসন পায়নি (${toBn(unList.length)} জন)</h3><p class="hint">আসন সংখ্যা কম, অথবা একই শ্রেণির শিক্ষার্থী বেশি হওয়ায় একই বেঞ্চে বসানো যায়নি। আসন বা কক্ষ বাড়ান, তারপর আবার তৈরি করুন।</p><div class="pl-un">${unList.slice(0, 60).map(({ r }) => `<span>${esc(r.roll)} ${esc(r.name)} (${esc(r.cls)})</span>`).join('')}${unList.length > 60 ? '<span>…আরও ' + toBn(unList.length - 60) + ' জন</span>' : ''}</div></div>` : ''}
+    ${unList.length ? `<div class="panel"><h3>⚠️ আসন পায়নি (${toBn(unList.length)} জন)</h3><p class="hint">আসন সংখ্যা কম, অথবা একই শ্রেণি/প্রতিষ্ঠানের শিক্ষার্থী বেশি হওয়ায় একই বেঞ্চে না বসিয়ে রাখা হয়েছে। আসন বা কক্ষ বাড়ান, তারপর আবার তৈরি করুন।</p><div class="pl-un">${unList.slice(0, 60).map(({ r }) => `<span>${esc(r.roll)} ${esc(r.name)} (${esc(r.cls)})</span>`).join('')}${unList.length > 60 ? '<span>…আরও ' + toBn(unList.length - 60) + ' জন</span>' : ''}</div></div>` : ''}
     <div class="panel"><h3>🔎 শিক্ষার্থীর সিট খুঁজুন</h3><input class="a-in" id="plQ" type="search" placeholder="নাম বা রোল"><div id="plFind"></div></div>
     ${(() => { const RS = plRooms(y), by = {}; RS.forEach(R => { (by[R.cid] = by[R.cid] || []).push(R); }); return `<div class="panel"><button type="button" class="a-btn primary" id="plPrintAll">🖨️ সব কক্ষ প্রিন্ট করুন (আসন বিন্যাস)</button></div><div class="panel"><h3>🚪 দরজার রোল তালিকা</h3><div class="ce-form"><label class="pl-ck"><input type="checkbox" id="plDCls"${seState.dcls === false ? '' : ' checked'}> শ্রেণি অনুযায়ী আলাদা করে দেখান</label><label class="pl-ck"><input type="checkbox" id="plDSplit"${seState.dsplit ? ' checked' : ''}> জোড় ও বিজোড় রোল আলাদা করে দেখান</label><button type="button" class="a-btn primary" id="plDoorAll">🚪 সব কক্ষের দরজার তালিকা প্রিন্ট</button><p class="hint">প্রতিটি কক্ষ আলাদা পাতায়। শুধু একটি কক্ষের জন্য নিচে ওই কক্ষের "🚪 দরজার তালিকা" বাটন চাপুন।</p></div></div>
 <div class="panel"><h3>📝 উপস্থিতি শিট</h3><div class="ce-form"><button type="button" class="a-btn primary" id="plAttAll">📝 সব কক্ষের উপস্থিতি শিট প্রিন্ট</button><p class="hint">প্রতি কক্ষে শ্রেণি অনুযায়ী আলাদা পাতা (A4)। কলাম: ক্রমিক, রোল, নাম, স্বাক্ষর, খাতা নম্বর। ঘর শিক্ষার্থীর সংখ্যা অনুযায়ী হয় (ফাঁকা ঘর থাকে না)। এক পাতায় ২২ জন; বেশি হলে পরের পাতায় যায়।</p></div></div>
