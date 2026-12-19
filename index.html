@@ -392,6 +392,7 @@ footer .copy{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,
 #adminApp .rm-s.sel,#adminApp .rm-u.sel{outline:3px solid #0a6b4f;background:#e4f4ec}
 #adminApp .rm-un{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:150px;overflow:auto}
 #adminApp .rm-u{padding:5px 8px;min-height:0;text-align:left}
+#adminApp .rm-mv{border:1.5px solid #0a6b4f;border-radius:12px;padding:10px;margin-top:10px;background:#f2faf6}#adminApp .rm-mv h4{margin:0 0 6px;font-size:.95rem}#adminApp .rm-mv .l{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}#adminApp .rm-mv button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:.86rem;cursor:pointer}#adminApp .rm-mv button small{color:#8a4b00}#adminApp .rm-mv button b{color:var(--emerald-800);white-space:nowrap}
 #adminApp .rm-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-end}
 #adminApp .pl-room{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}
 #adminApp .pl-room summary{padding:12px 0;font-weight:700;cursor:pointer}#adminApp .pl-room summary small{font-weight:400;color:var(--emerald-800)}
@@ -1398,7 +1399,9 @@ body.page-papers .back-home{display:flex}
     <h3 style="font-size:1rem;margin-top:12px">আসন পায়নি (বসাতে চাইলে নাম চাপুন, তারপর ঘর)</h3>
     <input class="a-in" id="rmQ" type="search" placeholder="নাম বা রোল দিয়ে খুঁজুন">
     <div class="rm-un" id="rmUn"></div>
+    <div class="rm-mv" id="rmMv" hidden></div>
     <div class="rm-bar">
+      <button type="button" class="a-btn sm" id="rmMove" hidden>➡️ অন্য কক্ষে নিন</button>
       <button type="button" class="a-btn sm" id="rmRem" hidden>↩️ নির্বাচিতকে আসন থেকে সরান</button>
       <button type="button" class="a-btn sm" id="rmReset">🔄 আগের অবস্থায়</button>
       <button type="button" class="a-btn" id="rmNo">বাতিল</button>
@@ -4476,16 +4479,16 @@ function rmDraw(){
   const ns = Object.values(fl).filter(v => v === 'same').length, nn = Object.values(fl).filter(v => v === 'near').length;
   const sm = $('rmSum'); sm.className = 'rm-sum ' + (ns || nn ? 'bad' : 'ok');
   sm.textContent = ns || nn ? '⚠️ ' + (ns ? 'একই বেঞ্চে সমস্যা: ' + toBn(ns) + ' জন। ' : '') + (nn ? 'পাশের বেঞ্চে সমস্যা: ' + toBn(nn) + ' জন।' : '') : '✅ এই কক্ষে কোনো সতর্কতা নেই';
-  $('rmRem').hidden = !(sel && sel.t === 's'); rmDrawUn();
+  $('rmRem').hidden = !(sel && sel.t === 's'); $('rmMove').hidden = !sel; if(!sel) $('rmMv').hidden = true; else if(!$('rmMv').hidden) rmMvDraw(); rmDrawUn();
 }
 function openRmEd(cid, rid){
   const y = seState.year, plan = Store.seatPlan(y), cs = Store.seatCenters(y); if(!plan) return;
   const c = cs.find(x => x.id === cid), rm = c && c.rooms.find(x => x.id === rid); if(!rm) return;
   const rec = {}; Store.seatList(y).forEach(({ r }) => { rec[r.roll] = r; });
-  rmEd = { y, cid, rid, c, rm, rec, rb:(plan.rbs || {})[rid] || plan.bs || 2, a:JSON.parse(JSON.stringify(plan.a)), sel:null };
+  rmEd = { y, cid, rid, c, rm, rec, cs, rbs:plan.rbs || {}, pbs:plan.bs || 2, touched:new Set([rid]), rb:(plan.rbs || {})[rid] || plan.bs || 2, a:JSON.parse(JSON.stringify(plan.a)), sel:null };
   $('rmTitle').textContent = '✏️ ' + c.name + ' › ' + rm.name; $('rmQ').value = ''; rmDraw(); $('rmModal').hidden = false;
 }
-function closeRmEd(){ $('rmModal').hidden = true; rmEd = null; }
+function closeRmEd(){ $('rmModal').hidden = true; $('rmMv').hidden = true; rmEd = null; }
 function rmSlot(b, p){
   const occ = rmOcc(), cur = occ[b + ':' + p], sel = rmEd.sel, a = rmEd.a, at = (bb, pp) => [rmEd.cid, rmEd.rid, bb, pp];
   if(!sel){ if(cur) rmEd.sel = { t:'s', b, p }; else return toast('আগে একজন শিক্ষার্থীর ঘর বা নিচের তালিকা থেকে নাম বাছুন', 'err'); }
@@ -4493,6 +4496,47 @@ function rmSlot(b, p){
   else if(sel.b === b && sel.p === p) rmEd.sel = null;
   else { const from = occ[sel.b + ':' + sel.p]; if(cur) a[cur] = at(sel.b, sel.p); if(from) a[from] = at(b, p); rmEd.sel = null; }
   rmDraw();
+}
+
+/* অন্য কক্ষে নেওয়া: ফাঁকা আসন আছে এমন কক্ষের তালিকা */
+function rmFreeSlots(c, rm){
+  const rb = rmEd.rbs[rm.id] || rm.bs || rmEd.pbs, used = new Set();
+  Object.values(rmEd.a).forEach(v => { if(v[0] === c.id && v[1] === rm.id) used.add(v[2] + ':' + v[3]); });
+  const out = []; rmBenches(rb, rm.seats || 0).forEach(({ b, k }) => { for(let p = 1; p <= k; p++) if(!used.has(b + ':' + p)) out.push([b, p]); });
+  return out;
+}
+function rmWhoSel(){ const s = rmEd.sel; if(!s) return null; return s.t === 'u' ? rmEd.rec[s.roll] : rmEd.rec[rmOcc()[s.b + ':' + s.p]]; }
+function rmMvCtx(r, c, rm){
+  const fr = rmFreeSlots(c, rm), occ = {};
+  Object.entries(rmEd.a).forEach(([roll, v]) => { if(v[0] === c.id && v[1] === rm.id && roll !== r.roll && rmEd.rec[roll]) occ[v[2]] = (occ[v[2]] || []).concat(rmEd.rec[roll]); });
+  const bad = q => q.cls === r.cls || (seInst(r) && seInst(q) === seInst(r)), nr = q => seInst(r) && q.cls === r.cls && seInst(q) === seInst(r);
+  const ok = ([b]) => !(occ[b] || []).some(bad) && !(occ[b - 1] || []).some(nr) && !(occ[b + 1] || []).some(nr);
+  return { fr, ok, rb:rmEd.rbs[rm.id] || rm.bs || rmEd.pbs };
+}
+function rmMvDraw(roomKey){
+  const r = rmWhoSel(), box = $('rmMv'); if(!r){ box.hidden = true; return; }
+  const head = `<h4>রোল ${esc(toBn(r.roll))} ${esc(r.name)} (${esc(r.cls)}${r.inst ? ' • ' + esc(r.inst) : ''})</h4>`;
+  if(roomKey){
+    const [cid, rid] = roomKey.split('|'), c = rmEd.cs.find(x => x.id === cid), rm = c && c.rooms.find(x => x.id === rid); if(!rm){ box.hidden = true; return; }
+    const { fr, ok, rb } = rmMvCtx(r, c, rm);
+    box.innerHTML = head + `<p class="hint" style="margin:0 0 6px"><b>${esc(c.name)} › ${esc(rm.name)}</b> — কোন আসনে বসাবেন?</p><div class="l">` +
+      `<button type="button" data-rmmv="${cid}|${rid}|auto"><span>✨ স্বয়ংক্রিয় (সবচেয়ে উপযুক্ত আসন)</span></button>` +
+      fr.map(s => `<button type="button" data-rmmv="${cid}|${rid}|${s[0]}:${s[1]}"><span>বেঞ্চ ${toBn(s[0])} • ${esc(plLbl(s[1], rb))}${ok(s) ? '' : ' <small>⚠️ একই শ্রেণি/প্রতিষ্ঠান কাছাকাছি</small>'}</span><b>ফাঁকা</b></button>`).join('') +
+      `</div><div style="margin-top:6px"><button type="button" class="a-btn sm" data-rmmv="back">← অন্য কক্ষ বাছুন</button></div>`;
+    box.hidden = false; return;
+  }
+  const rows = [];
+  rmEd.cs.forEach(c => c.rooms.forEach(rm => { if(c.id === rmEd.cid && rm.id === rmEd.rid) return; const fr = rmFreeSlots(c, rm); if(!fr.length) return; rows.push(`<button type="button" data-rmmv="${c.id}|${rm.id}"><span>${esc(c.name)} › ${esc(rm.name)}${seOk(rm, r) ? '' : ' <small>⚠️ কক্ষের নিয়ম (জোড়/বিজোড়/শ্রেণি) মেলে না</small>'}</span><b>${toBn(fr.length)}টি ফাঁকা</b></button>`); }));
+  box.innerHTML = head + `<p class="hint" style="margin:0 0 6px">কোন কক্ষে নেবেন?</p>` + (rows.length ? `<div class="l">${rows.join('')}</div>` : '<p class="hint">কোনো কক্ষে ফাঁকা আসন নেই। কেন্দ্র ও কক্ষ পেইজে আসন বাড়ান।</p>');
+  box.hidden = false;
+}
+function rmMoveTo(cid, rid, slot){
+  const r = rmWhoSel(), c = rmEd.cs.find(x => x.id === cid), rm = c && c.rooms.find(x => x.id === rid); if(!r || !rm) return;
+  const { fr, ok } = rmMvCtx(r, c, rm); if(!fr.length) return toast('এই কক্ষে ফাঁকা আসন নেই', 'err');
+  let pick = fr.find(ok) || fr[0];
+  if(slot && slot !== 'auto'){ const [b, p] = slot.split(':').map(Number); pick = fr.find(s => s[0] === b && s[1] === p); if(!pick) return toast('এই আসন আর ফাঁকা নেই', 'err'); }
+  rmEd.a[r.roll] = [cid, rid, pick[0], pick[1]]; rmEd.touched.add(rid); rmEd.sel = null; $('rmMv').hidden = true; rmDraw();
+  toast('রোল ' + toBn(r.roll) + ' কে ' + rm.name + '-এ বেঞ্চ ' + toBn(pick[0]) + '-এ সরানো হয়েছে (সংরক্ষণ চাপুন)');
 }
 $('rmModal').addEventListener('click', async e => {
   const t = e.target.closest('button'); if(!t || !rmEd) return;
@@ -4503,10 +4547,12 @@ $('rmModal').addEventListener('click', async e => {
     rmDraw(); }
   else if(t.id === 'rmRem'){ const sel = rmEd.sel, roll = sel && rmOcc()[sel.b + ':' + sel.p]; if(roll) delete rmEd.a[roll]; rmEd.sel = null; rmDraw(); }
   else if(t.id === 'rmReset'){ const plan = Store.seatPlan(rmEd.y); if(plan){ rmEd.a = JSON.parse(JSON.stringify(plan.a)); rmEd.sel = null; rmDraw(); } }
+  else if(t.id === 'rmMove'){ if($('rmMv').hidden) rmMvDraw(); else $('rmMv').hidden = true; }
+  else if(t.dataset.rmmv){ const v = t.dataset.rmmv; if(v === 'back') rmMvDraw(); else { const [cid, rid, slot] = v.split('|'); if(slot) rmMoveTo(cid, rid, slot); else rmMvDraw(cid + '|' + rid); } }
   else if(t.id === 'rmNo') closeRmEd();
   else if(t.id === 'rmYes'){
     const y = rmEd.y, plan = Store.seatPlan(y); if(!plan) return closeRmEd();
-    plan.a = rmEd.a; plan.man = [...new Set([...(plan.man || []), rmEd.rid])];
+    plan.a = rmEd.a; plan.man = [...new Set([...(plan.man || []), ...rmEd.touched])];
     plan.benches = new Set(Object.values(plan.a).map(v => v[0] + '|' + v[1] + '|' + v[2])).size;
     if(!Store.saveSeatPlan(y, plan)){ Store.reload(); return toast('সংরক্ষণ করা যায়নি', 'err'); }
     Store.log('সিট প্ল্যান ' + y + ': ' + rmEd.c.name + ' › ' + rmEd.rm.name + ' কক্ষ হাতে কাস্টমাইজ করা হয়েছে');
