@@ -4690,7 +4690,7 @@ function gateMode(){
   $('loginBtn').textContent = su ? 'সেটআপ সম্পন্ন করুন' : 'লগিন করুন';
   if(Cloud.on && Cloud.why() === 'file') $('loginErr').textContent = 'এই ফাইলটি ফোনের ফাইল থেকে সরাসরি খুললে লগিন হবে না। সাইটটি হোস্টিং-এ (https লিংকে) তুলে সেই লিংক দিয়ে খুলুন।';
 }
-function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); fitBanner(); }
+function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; if(location.hash === '#seatview') fillSeatView(); applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); fitBanner(); }
 route();
 Cloud.start();
 </script>
