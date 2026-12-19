@@ -1651,13 +1651,18 @@ const Cloud = (() => {
     document.body.classList.add('cloud');
     if(!/^https?:$/.test(location.protocol)){ state = 'failed'; why = 'file'; refreshPublic(); gateMode(); return; }
     try{
-      for(const m of ['app', 'auth', 'firestore', 'storage']) await loadScript(SDK + m + '-compat.js');
-      firebase.initializeApp(FIREBASE_CONFIG); fs = firebase.firestore(); au = firebase.auth();
-      try{ stg = firebase.storage(); }catch(e){ stg = null; }
+      await loadScript(SDK + 'app-compat.js');
+      const stP = loadScript(SDK + 'storage-compat.js').catch(() => null);
+      await Promise.all([loadScript(SDK + 'auth-compat.js'), loadScript(SDK + 'firestore-compat.js')]);
+      firebase.initializeApp(FIREBASE_CONFIG); fs = firebase.firestore();
+      try{ fs.settings({ experimentalAutoDetectLongPolling:true, merge:true }); }catch(e){ console.warn('fs settings', e); }
+      au = firebase.auth();
+      await stP; try{ stg = firebase.storage(); }catch(e){ stg = null; }
       try{ await au.setPersistence(firebase.auth.Auth.Persistence.SESSION); }catch(e){}
     }catch(e){ console.error(e); state = 'failed'; refreshPublic(); route(); return; }
+    const cfgP = tmo(fs.doc('meta/config').get(), 15000).then(s => !s.exists, () => false);
     await loadPublic();
-    try{ needSetup = !(await tmo(fs.doc('meta/config').get(), 15000)).exists; }catch(e){ needSetup = false; }
+    needSetup = await cfgP;
     gateMode();
     au.onAuthStateChanged(u => { user = u; if(u) ensureAdmin(); else if(Store.cloudMode() === 'admin') leaveAdmin(); });
   }
@@ -1678,7 +1683,11 @@ const Cloud = (() => {
     },
     login:(id, pw) => au.signInWithEmailAndPassword(toEmail(id), fp(pw)),
     changePassword: async (cur, np) => { const u = au.currentUser; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, fp(cur))); await u.updatePassword(fp(np)); },
-    getSeat: async (y, roll) => { const s = await fs.collection('seatpub').doc(enc(y) + '-' + enc(roll)).get(); return s.exists ? s.data().rec : null; },
+    getSeat: async (y, roll) => {
+      if(!fs) throw Object.assign(new Error('nofs'), { code:'app/nofs' });
+      const ref = fs.collection('seatpub').doc(enc(y) + '-' + enc(roll)); let s;
+      try{ s = await tmo(ref.get(), 10000); }catch(e){ s = await tmo(ref.get({ source:'server' }), 10000); }
+      return s.exists ? s.data().rec : null; },
     getResult: async (y, roll, reg) => { const s = await fs.collection('results').doc(rid(y, roll + '|' + reg)).get(); return s.exists ? s.data().rec : null; },
     uploadPaper: async (id, file) => {
       if(!stg) throw new Error('nostorage');
@@ -4579,7 +4588,7 @@ function fillSeatView(){
   sel.innerHTML = ls.map(l => `<option value="${esc(l)}">${esc(l)} সালের পরীক্ষা</option>`).join('') || '<option value="">এখনো প্রকাশিত হয়নি</option>';
   if(keep && ls.includes(keep)) sel.value = keep; sel.style.display = ls.length > 1 ? '' : 'none';
   $('svGo').disabled = !ls.length; $('svRoll').disabled = !ls.length;
-  if(!ls.length) $('svErr').textContent = Cloud.on && Cloud.state() === 'loading' ? 'লোড হচ্ছে…' : 'সিট প্ল্যান এখনো প্রকাশিত হয়নি।';
+  if(!ls.length) $('svErr').textContent = Cloud.on && Cloud.state() === 'loading' ? 'লোড হচ্ছে…' : Cloud.on && Cloud.state() === 'failed' ? 'সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট দেখে পেজটি রিলোড করুন।' : 'সিট প্ল্যান এখনো প্রকাশিত হয়নি।';
 }
 function svProfile(rec, y){
   const ini = (rec.name || '?').trim().charAt(0), seated = !!rec.room;
@@ -4598,7 +4607,7 @@ async function svSearch(){
   try{
     const rec = Store.cloudMode() === 'public' ? await Cloud.getSeat(y, roll) : Store.seatRec(y, roll);
     if(!rec) err.textContent = 'এই রোল নম্বরে কোনো তথ্য পাওয়া যায়নি। রোল নম্বর আবার দেখে নিন।'; else svProfile(rec, y);
-  }catch(e){ console.error(e); err.textContent = 'সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।'; }
+  }catch(e){ console.error(e); err.textContent = e && e.code === 'app/timeout' ? 'ইন্টারনেট খুব ধীর বা সংযোগ বন্ধ। নেটওয়ার্ক দেখে আবার চেষ্টা করুন।' : 'সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।'; }
   b.disabled = false; b.textContent = '🔍 সিট দেখুন';
 }
 $('svGo').addEventListener('click', svSearch);
