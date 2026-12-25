@@ -968,6 +968,33 @@ body.ap-on{padding-top:46px}
 body.page-seatv #seatSection{display:block;padding-bottom:70px}
 body.page-seatv #search,body.page-seatv #about-exam,body.page-seatv #notice,body.page-seatv #about-org,body.page-seatv #promo{display:none}
 body.page-seatv .back-home{display:flex}
+#rsPage{display:none}
+body.page-rs #rsPage{display:block;padding-bottom:70px}
+body.page-rs #search,body.page-rs #about-exam,body.page-rs #notice,body.page-rs #about-org,body.page-rs #promo,body.page-rs #rsPublic{display:none}
+body.page-rs .back-home{display:flex}
+.rs-go{display:inline-block;padding:12px 24px;border-radius:14px;background:linear-gradient(135deg,var(--emerald-700),var(--emerald-500));color:#fff;font:inherit;font-weight:800;text-decoration:none;border:0;cursor:pointer;text-align:center}
+.rs-go:disabled{opacity:.6;cursor:default}
+.rs-steps{list-style:none;counter-reset:rs;max-width:640px;margin:0 auto 18px;padding:20px 16px 4px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px -18px rgba(3,79,66,.5)}
+.rs-steps li{counter-increment:rs;position:relative;padding:0 0 20px 54px;line-height:1.7}
+.rs-steps li::before{content:counter(rs);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--emerald-700),var(--emerald-500));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rs-steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;width:2px;background:var(--line)}
+.rs-steps b{display:block;font-size:1.05rem;color:var(--ink)}.rs-steps span{color:var(--muted);font-size:.93rem}
+.rs-box{max-width:560px;margin:0 auto 16px;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(3,79,66,.5)}
+.rs-box h3{margin:0 0 8px;color:var(--emerald-800);font-size:1.1rem}
+.rs-box label.f{display:block;font-size:.86rem;color:var(--muted);margin:12px 0 4px}
+.rs-box input[type=text],.rs-box input:not([type]),.rs-box select,.rs-box textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:1rem;background:#fff;color:var(--ink)}
+.rs-box textarea{min-height:96px;resize:vertical}
+.rs-box input:focus,.rs-box select:focus,.rs-box textarea:focus{outline:none;border-color:var(--emerald-500);box-shadow:0 0 0 4px rgba(18,160,127,.15)}
+.rs-box .rs-go{width:100%;margin-top:14px}
+.rs-meth{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;line-height:1.6}
+.rs-meth.on{border-color:var(--emerald-500);background:#f0faf6}.rs-meth input{margin-top:5px}
+.rs-meth small{display:block;color:var(--muted)}
+.rs-meth button{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.rs-err{max-width:560px;margin:10px auto 0;color:#a1281c;font-weight:600;min-height:1em;text-align:center}
+.rs-closed{background:#fff7e6;border-color:#f0d9a0;color:#7a4a00;text-align:center;line-height:1.7}
+.rs-sum{background:#f2faf6;border-radius:12px;padding:8px 12px;font-size:.9rem;line-height:1.7;margin-bottom:6px}
+.rs-id{font-size:1.6rem;font-weight:800;letter-spacing:1px;color:var(--emerald-800);text-align:center;padding:12px;border:2px dashed var(--emerald-500);border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.rs-trk{background:#f2faf6;border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.8}
 .sv-form{display:grid;gap:10px;grid-template-columns:1fr;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(3,79,66,.5)}
 .sv-form select,.sv-form input{height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1.05rem;background:#fff;color:var(--ink);width:100%}
 .sv-form input:focus,.sv-form select:focus{outline:none;border-color:var(--emerald-500);box-shadow:0 0 0 4px rgba(18,160,127,.15)}
@@ -1055,6 +1082,7 @@ body.page-papers .back-home{display:flex}
   <div class="pm-pop" id="pmPop" role="menu" hidden>
     <a role="menuitem" href="#result"><i>🔍</i>ফলাফল সার্চ</a>
     <a role="menuitem" href="#papers"><i>📚</i>বিগত সালের প্রশ্ন</a>
+    <a role="menuitem" href="#rs" id="pmRs"><i>🔁</i>খাতা পুনঃনিরীক্ষণ আবেদন</a>
     <a role="menuitem" href="#seatview" id="pmSeat" hidden><i>🪑</i>সিট প্ল্যান দেখুন</a>
   </div>
 </div></div></div>
@@ -1144,6 +1172,14 @@ body.page-papers .back-home{display:flex}
 </section>
 
 <!-- সিট প্ল্যান দেখুন (পাবলিক) -->
+<!-- খাতা পুনঃনিরীক্ষণ আবেদন (পাবলিক) -->
+<section id="rsPage">
+  <div class="container">
+    <a class="back-home" href="#home">← হোম পেইজে ফিরুন</a>
+    <div id="rsPageBody"></div>
+  </div>
+</section>
+
 <section id="seatSection">
   <div class="container">
     <a class="back-home" href="#home">← হোম পেইজে ফিরুন</a>
@@ -1570,15 +1606,17 @@ const Cloud = (() => {
     p.dataset.s = s; p.hidden = !s;
     p.textContent = s === 'sync' ? '⟳ সংরক্ষণ হচ্ছে…' : s === 'ok' ? '☁ সংরক্ষিত' : s === 'err' ? '⚠ সংরক্ষণ ব্যর্থ — আবার চেষ্টা' : '';
   }
+  const rsDocs = (a, y) => { const o = [['A~' + a.id, JSON.stringify({ ...a, y })], ['T~' + a.id, JSON.stringify({ y, roll:a.roll, st:a.st, created:a.created || '' })]]; if(a.trx) o.push(['X~' + enc(rsNormTrx(a.trx)), JSON.stringify({ id:a.id })]); return o; };
+  const colOf = id => id.startsWith('S~') ? 'seat' : id.startsWith('P~') ? 'seatpub' : id.startsWith('A~') ? 'rsapps' : id.startsWith('T~') ? 'rstrack' : id.startsWith('X~') ? 'rstrx' : 'results';
   function derive(db){
     const years = db.years || [], pubYears = years.filter(y => y.published);
-    const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {}, rescrutiny:db.rescrutiny || {} });
+    const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {}, rescrutiny:Object.fromEntries(Object.entries(db.rescrutiny || {}).map(([y, o]) => [y, { ...o, apps:undefined }])) });
     const pub = JSON.stringify({
       years: pubYears.map(y => ({ label:y.label, published:true, sigUrl:y.sigUrl || '', sigName:y.sigName || '', sigTitle:y.sigTitle || '' })),
       counts: Object.fromEntries(pubYears.map(y => [y.label, Object.keys(db.results[y.label] || {}).length])),
       pub: pubYears.map(y => y.label),
       seatPub: (db.seatYears || []).filter(y => y.published).map(y => y.label),
-      rs: Object.fromEntries(Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', methods:(o.methods || []).filter(m => m.on !== false).map(m => ({ name:m.name, number:m.number, kind:m.kind || '', note:m.note || '' })) }])),
+      rs: Object.fromEntries(Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', rules:o.rules || '', methods:(o.methods || []).filter(m => m.on !== false).map(m => ({ name:m.name, number:m.number, kind:m.kind || '', note:m.note || '' })) }])),
       settings: db.settings || {},
       notices: (db.notices || []).filter(n => n.published),
       papers: (db.papers || []).filter(p => p.published !== false).map(p => ({ id:p.id, year:p.year, title:p.title, kind:p.kind, link:p.link || '', url:p.url || '', fileName:p.fileName || '', size:p.size || 0, published:true, created:p.created || '' }))
@@ -1587,6 +1625,7 @@ const Cloud = (() => {
     for(const y in db.results) for(const k in db.results[y]) res.set(rid(y, k), JSON.stringify({ y, k, rec:db.results[y][k] }));
     for(const y in (db.seat || {})) for(const k in db.seat[y]) res.set('S~' + enc(y) + '-' + enc(k), JSON.stringify({ y, k, rec:db.seat[y][k] }));
     (db.seatYears || []).filter(y => y.published).forEach(sy => { for(const k in ((db.seat || {})[sy.label] || {})) res.set('P~' + enc(sy.label) + '-' + enc(k), JSON.stringify({ y:sy.label, k, rec:seatPubRec(db, sy.label, k) })); });
+    Object.entries(db.rescrutiny || {}).forEach(([y, o]) => (o.apps || []).forEach(a => { if(a && a.id) rsDocs(a, y).forEach(([k, s]) => res.set(k, s)); }));
     return { adm, pub, res };
   }
   function queue(){ dirty = true; setPill('sync'); clearTimeout(timer); timer = setTimeout(sync, 600); }
@@ -1601,7 +1640,7 @@ const Cloud = (() => {
         last.res.forEach((s, id) => { if(!d.res.has(id)) ops.push(['del', id]); });
         for(let i = 0; i < ops.length; i += 400){
           const b = fs.batch();
-          ops.slice(i, i + 400).forEach(o => { const ref = o[1].startsWith('S~') ? fs.collection('seat').doc(o[1].slice(2)) : o[1].startsWith('P~') ? fs.collection('seatpub').doc(o[1].slice(2)) : fs.collection('results').doc(o[1]); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
+          ops.slice(i, i + 400).forEach(o => { const col = colOf(o[1]), ref = col === 'results' ? fs.collection('results').doc(o[1]) : fs.collection(col).doc(o[1].slice(2)); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
           await b.commit();
         }
         if(last.adm !== d.adm) await fs.doc('meta/admin').set(JSON.parse(d.adm));
@@ -1617,13 +1656,14 @@ const Cloud = (() => {
   const legacy = () => { try{ const d = JSON.parse(localStorage.getItem(LKEY) || 'null'); return d && Array.isArray(d.years) ? d : null; }catch(e){ return null; } };
   async function loadAdmin(){
     const a = await fs.doc('meta/admin').get();
-    let data, fresh = false;
+    let data, fresh = false; const rsDocIds = new Set();
     if(a.exists){
       data = a.data(); data.results = {}; (data.years || []).forEach(y => { data.results[y.label] = {}; });
       const q = await fs.collection('results').get();
       q.forEach(d => { const v = d.data(); (data.results[v.y] = data.results[v.y] || {})[v.k] = v.rec; });
       data.seat = {}; (data.seatYears || []).forEach(y => { data.seat[y.label] = {}; });
       try{ const q2 = await fs.collection('seat').get(); q2.forEach(d => { const v = d.data(); (data.seat[v.y] = data.seat[v.y] || {})[v.k] = v.rec; }); }catch(e){ console.warn('seat read', e); }
+      try{ const q3 = await fs.collection('rsapps').get(); q3.forEach(d => { const x = d.data(), y = x.y; if(!y || !x.id) return; const rs = (data.rescrutiny = data.rescrutiny || {}); const o = (rs[y] = rs[y] || { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }); o.apps = (o.apps || []).filter(z => z.id !== x.id); o.apps.push(x); rsDocIds.add(x.id); }); }catch(e){ console.warn('rsapps read', e); }
     } else {
       fresh = true; data = { years:[], results:{}, log:[] };
       const lg = legacy();
@@ -1632,6 +1672,7 @@ const Cloud = (() => {
     Store.useAdminDb(data);
     last = fresh ? { adm:'', pub:'', res:new Map() } : derive(Store.raw());
     if(fresh) queue();
+    else { let nq = false; Object.entries(data.rescrutiny || {}).forEach(([y, o]) => (o.apps || []).forEach(x => { if(x && x.id && !rsDocIds.has(x.id)){ rsDocs(x, y).forEach(([k]) => last.res.delete(k)); nq = true; } })); if(nq) queue(); }
   }
   async function migrate(){
     const lg = pendingLegacy; pendingLegacy = null; if(!lg) return;
@@ -1716,6 +1757,12 @@ const Cloud = (() => {
       const ref = fs.collection('seatpub').doc(enc(y) + '-' + enc(roll)); let s;
       try{ s = await tmo(ref.get(), 10000); }catch(e){ s = await tmo(ref.get({ source:'server' }), 10000); }
       return s.exists ? s.data().rec : null; },
+    rsTrxUsed: async trx => (await tmo(fs.collection('rstrx').doc(enc(rsNormTrx(trx))).get(), 10000)).exists,
+    rsSubmit: async app => { const b = fs.batch(); b.set(fs.collection('rsapps').doc(app.id), app); b.set(fs.collection('rstrack').doc(app.id), { y:app.y, roll:app.roll, st:'pending', created:app.created }); b.set(fs.collection('rstrx').doc(enc(rsNormTrx(app.trx))), { id:app.id }); await tmo(b.commit(), 20000); },
+    rsTrack: async id => { const s = await tmo(fs.collection('rstrack').doc(id).get(), 10000); return s.exists ? s.data() : null; },
+    pullRs: async () => { const q = await tmo(fs.collection('rsapps').get(), 20000), d0 = Store.raw(); let n = 0; d0.rescrutiny = d0.rescrutiny || {};
+      q.forEach(s => { const a = s.data(), y = a.y; if(!y || !a.id) return; const o = (d0.rescrutiny[y] = d0.rescrutiny[y] || { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }); o.apps = o.apps || []; if(o.apps.some(x => x.id === a.id)) return; o.apps.push(a); n++; rsDocs(a, y).forEach(([k, v]) => last.res.set(k, v)); });
+      return n; },
     getResult: async (y, roll, reg) => { const s = await fs.collection('results').doc(rid(y, roll + '|' + reg)).get(); return s.exists ? s.data().rec : null; },
     uploadPaper: async (id, file) => {
       if(!stg) throw new Error('nostorage');
@@ -1813,7 +1860,7 @@ const Store = (() => {
     deleteNotice(id){ load(); const i = (db.notices || []).findIndex(x => x.id === id); if(i < 0) return false; const [prev] = db.notices.splice(i, 1); if(!save()){ db.notices.splice(i, 0, prev); return false; } return true; },
     rs(label){ const o = (load().rescrutiny || {})[label]; return o ? JSON.parse(JSON.stringify(o)) : { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }; },
     saveRs(label, o){ load(); db.rescrutiny = db.rescrutiny || {}; const old = db.rescrutiny[label]; db.rescrutiny[label] = o; if(!save()){ if(old) db.rescrutiny[label] = old; else delete db.rescrutiny[label]; return false; } return true; },
-    rsOpen(){ load(); const rows = cloud === 'public' ? Object.entries(db.rs || {}) : Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', methods:(o.methods || []).filter(m => m.on !== false) }]);
+    rsOpen(){ load(); const rows = cloud === 'public' ? Object.entries(db.rs || {}) : Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', rules:o.rules || '', methods:(o.methods || []).filter(m => m.on !== false) }]);
       return rows.map(([year, o]) => Object.assign({ year }, o)).sort((a, b) => b.year.localeCompare(a.year)); },
     yearSig(label){ const y = load().years.find(x => x.label === label) || {}; return { url:y.sigUrl || '', name:y.sigName || '', title:y.sigTitle || '' }; },
     setYearSig(label, o){ const y = load().years.find(x => x.label === label); if(!y) return false;
@@ -2308,7 +2355,7 @@ function adminShow(view){
   if(view === 'about') renderAbout(true);
   if(view === 'promo') renderPromoAdmin();
   if(view === 'seat') renderSeat();
-  if(view === 'rescrutiny') renderRs();
+  if(view === 'rescrutiny'){ renderRs(); rsPull(false); }
   if(view === 'papers') renderPapers();
   $('sidebar').classList.remove('open');
   window.scrollTo({top:0});
@@ -4615,7 +4662,7 @@ const rsYears = () => [...new Set([...Store.years().map(y => y.label), ...Store.
 function renderPublicRs(){
   const sec = $('rsPublic'), list = Store.rsOpen();
   if(!list.length){ sec.hidden = true; return; }
-  $('rsBody').innerHTML = list.map(o => `<div class="rs-card"><h3>🔁 খাতা পুনঃনিরীক্ষণের আবেদন চলছে — ${esc(o.year)}</h3>${o.fee ? `<p><b>আবেদন ফি:</b> ${esc(toBn(o.fee))} টাকা</p>` : ''}${o.deadline ? `<p><b>আবেদনের শেষ তারিখ:</b> ${esc(rsDate(o.deadline))}</p>` : ''}${o.note ? `<p>${esc(o.note)}</p>` : ''}${(o.methods || []).length ? `<div class="rs-m">${o.methods.map(m => `<div><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''}: ${esc(toBn(m.number))}${m.note ? '<br>' + esc(m.note) : ''}</div>`).join('')}</div>` : ''}</div>`).join('');
+  $('rsBody').innerHTML = list.map(o => `<div class="rs-card"><h3>🔁 খাতা পুনঃনিরীক্ষণের আবেদন চলছে — ${esc(o.year)}</h3>${o.fee ? `<p><b>আবেদন ফি:</b> ${esc(toBn(o.fee))} টাকা</p>` : ''}${o.deadline ? `<p><b>আবেদনের শেষ তারিখ:</b> ${esc(rsDate(o.deadline))}</p>` : ''}${o.note ? `<p>${esc(o.note)}</p>` : ''}${(o.methods || []).length ? `<div class="rs-m">${o.methods.map(m => `<div><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''}: ${esc(toBn(m.number))}${m.note ? '<br>' + esc(m.note) : ''}</div>`).join('')}</div>` : ''}<p style="margin-top:12px"><a class="rs-go" href="#rs">📝 আবেদনের নিয়ম ও আবেদন করুন →</a></p></div>`).join('');
   sec.hidden = false;
 }
 function renderRs(){
@@ -4633,7 +4680,8 @@ function renderRs(){
     <div class="panel"><h3>⚙️ আবেদনের তথ্য (${esc(y)})</h3><div class="rs-grid">
       <label>আবেদন ফি (টাকা)<input class="a-in" id="rsFee" inputmode="numeric" value="${esc(o.fee)}" placeholder="যেমন ১০০"></label>
       <label>আবেদনের শেষ তারিখ<input class="a-in" id="rsDl" type="date" value="${esc(o.deadline)}"></label>
-      <label class="w">নির্দেশনা / নোট (পাবলিকে দেখাবে)<textarea class="a-in" id="rsNote" rows="3" placeholder="কীভাবে আবেদন করবেন, কোথায় যোগাযোগ করবেন ইত্যাদি">${esc(o.note)}</textarea></label></div>
+      <label class="w">নির্দেশনা / নোট (পাবলিকে দেখাবে)<textarea class="a-in" id="rsNote" rows="3" placeholder="কীভাবে আবেদন করবেন, কোথায় যোগাযোগ করবেন ইত্যাদি">${esc(o.note)}</textarea></label>
+      <label class="w">📋 আবেদনের নিয়মাবলি (নির্দেশনা পেইজে শিক্ষার্থী পড়বে)<textarea class="a-in" id="rsRules" rows="6" placeholder="প্রতিটি নিয়ম আলাদা লাইনে লিখুন। যেমন:&#10;১. প্রতি বিষয়ের জন্য আলাদা ফি দিতে হবে।&#10;২. আবেদন জমার পর ফি ফেরত দেওয়া হবে না।">${esc(o.rules || '')}</textarea></label></div>
       <button type="button" class="a-btn primary" id="rsSaveCfg">💾 তথ্য সংরক্ষণ</button></div>
     <div class="panel"><h3>💳 পেমেন্ট মাধ্যম</h3>
       ${o.methods.map(m => `<div class="rs-me${m.on === false ? ' off' : ''}"><div><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''} — ${esc(toBn(m.number))}${m.note ? '<small>' + esc(m.note) + '</small>' : ''}</div><div><button type="button" class="a-btn sm" data-rsmtog="${m.id}">${m.on === false ? 'চালু করুন' : 'বন্ধ করুন'}</button> <button type="button" class="a-btn danger sm" data-rsmdel="${m.id}">🗑️</button></div></div>`).join('') || '<p class="hint">এখনো কোনো পেমেন্ট মাধ্যম যোগ করা হয়নি।</p>'}
@@ -4649,7 +4697,11 @@ function renderRs(){
           <label>নাম<input class="a-in" id="rsFName" value="${esc(a.name || '')}" placeholder="ফাঁকা রাখলে ফলাফল থেকে নেবে"></label>
           <label>শ্রেণি<input class="a-in" id="rsFCls" value="${esc(a.cls || '')}"></label>
           <label>মোবাইল<input class="a-in" id="rsFPhone" inputmode="tel" value="${esc(a.phone || '')}"></label>
+          <label>প্রতিষ্ঠান<input class="a-in" id="rsFInst" value="${esc(a.inst || '')}"></label>
+          <label>অভিভাবকের নাম<input class="a-in" id="rsFGuard" value="${esc(a.guardian || '')}"></label>
+          <label>পেমেন্টের নম্বর<input class="a-in" id="rsFPayPhone" inputmode="tel" value="${esc(a.payPhone || '')}"></label>
           <label class="w">যে বিষয়ের খাতা<input class="a-in" id="rsFSub" value="${esc(a.subjects || '')}" placeholder="যেমন: বাংলা, গণিত"></label>
+          <label class="w">আবেদনের কারণ<input class="a-in" id="rsFReason" value="${esc(a.reason || '')}"></label>
           <label>ফি (টাকা)<input class="a-in" id="rsFAmt" inputmode="numeric" value="${esc(a.amount || '')}"></label>
           <label>পেমেন্ট মাধ্যম<select class="a-in" id="rsFMeth"><option value="">— বাছুন —</option>${meths.map(m => `<option${m === a.method ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
           <label>ট্রানজেকশন আইডি<input class="a-in" id="rsFTrx" value="${esc(a.trx || '')}"></label>
@@ -4657,7 +4709,7 @@ function renderRs(){
           <label class="w">মন্তব্য<input class="a-in" id="rsFNoteA" value="${esc(a.note || '')}"></label></div>
         <button type="button" class="a-btn primary" id="rsAppSave">💾 ${ed ? 'সংশোধন সংরক্ষণ' : 'আবেদন যোগ করুন'}</button>${ed ? ' <button type="button" class="a-btn" id="rsAppCancel">বাতিল</button>' : ''}
       </details>
-      <div class="rs-flt"><input class="a-in" id="rsQ" type="search" placeholder="রোল, নাম বা ট্রানজেকশন আইডি" value="${esc(rsState.q)}" style="flex:1;min-width:160px"><select class="a-in" id="rsFlt"><option value="">সব অবস্থা</option>${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === rsState.st ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="a-btn sm" id="rsCsv">⬇️ CSV</button></div>
+      <div class="rs-flt"><input class="a-in" id="rsQ" type="search" placeholder="রোল, নাম বা ট্রানজেকশন আইডি" value="${esc(rsState.q)}" style="flex:1;min-width:160px"><select class="a-in" id="rsFlt"><option value="">সব অবস্থা</option>${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === rsState.st ? ' selected' : ''}>${v}</option>`).join('')}</select>${Cloud.on ? '<button type="button" class="a-btn sm" id="rsPull">🔄 নতুন আবেদন আনুন</button>' : ''}<button type="button" class="a-btn sm" id="rsCsv">⬇️ CSV</button></div>
       <div id="rsList"></div></div>`;
   rsDrawList();
 }
@@ -4665,10 +4717,10 @@ function rsDrawList(){
   const o = Store.rs(rsState.year), q = nk(rsState.q), box = $('rsList'); if(!box) return;
   const cnt = {}, sum = { got:0, wait:0 }; Object.keys(RS_ST).forEach(k => cnt[k] = 0);
   o.apps.forEach(a => { cnt[a.st] = (cnt[a.st] || 0) + 1; const n = +a.amount || 0; if(a.st === 'paid' || a.st === 'done') sum.got += n; else if(a.st === 'pending') sum.wait += n; });
-  const rows = o.apps.filter(a => (!rsState.st || a.st === rsState.st) && (!q || nk([a.roll, a.name, a.trx, a.phone].join(' ')).includes(q))).sort((x, y) => String(y.created).localeCompare(String(x.created)));
+  const rows = o.apps.filter(a => (!rsState.st || a.st === rsState.st) && (!q || nk([a.id, a.roll, a.name, a.trx, a.phone].join(' ')).includes(q))).sort((x, y) => String(y.created).localeCompare(String(x.created)));
   box.innerHTML = `<div class="se-stats"><div><b>${toBn(o.apps.length)}</b><span>মোট আবেদন</span></div><div><b>${toBn(cnt.pending)}</b><span>অপেক্ষমাণ</span></div><div><b>${toBn(cnt.done + cnt.paid)}</b><span>যাচাইকৃত/সম্পন্ন</span></div><div><b>৳${toBn(sum.got)}</b><span>প্রাপ্ত ফি</span></div></div>` +
-    (rows.map(a => `<div class="rs-ap st-${a.st}"><div><b>রোল ${esc(toBn(a.roll))}</b> • ${esc(a.name || 'নাম নেই')}${a.cls ? ' (' + esc(a.cls) + ')' : ''}</div>
-      <div class="m">${a.subjects ? 'বিষয়: ' + esc(a.subjects) + '<br>' : ''}ফি: ৳${esc(toBn(a.amount || 0))}${a.method ? ' • ' + esc(a.method) : ''}${a.trx ? ' • ট্রানজেকশন: ' + esc(a.trx) : ''}${a.phone ? '<br>মোবাইল: ' + esc(toBn(a.phone)) : ''}${a.note ? '<br>মন্তব্য: ' + esc(a.note) : ''}<br>তারিখ: ${esc(toBn(new Date(a.created).toLocaleDateString('en-GB')))}</div>
+    (rows.map(a => `<div class="rs-ap st-${a.st}"><div><b>রোল ${esc(toBn(a.roll))}</b> • ${esc(a.name || 'নাম নেই')}${a.cls ? ' (' + esc(a.cls) + ')' : ''} <small style="color:#888">${esc(a.id)}</small></div>
+      <div class="m">${a.inst ? 'প্রতিষ্ঠান: ' + esc(a.inst) + '<br>' : ''}${a.guardian ? 'অভিভাবক: ' + esc(a.guardian) + '<br>' : ''}${a.reason ? 'কারণ: ' + esc(a.reason) + '<br>' : ''}${a.subjects ? 'বিষয়: ' + esc(a.subjects) + '<br>' : ''}ফি: ৳${esc(toBn(a.amount || 0))}${a.method ? ' • ' + esc(a.method) : ''}${a.trx ? ' • ট্রানজেকশন: ' + esc(a.trx) : ''}${a.payPhone ? ' • পেমেন্ট নম্বর: ' + esc(toBn(a.payPhone)) : ''}${a.phone ? '<br>মোবাইল: ' + esc(toBn(a.phone)) : ''}${a.note ? '<br>মন্তব্য: ' + esc(a.note) : ''}<br>তারিখ: ${esc(toBn(new Date(a.created).toLocaleDateString('en-GB')))}</div>
       <div class="b"><select class="a-in" data-rsst="${a.id}" style="max-width:190px">${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === a.st ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="a-btn sm" data-rsedit="${a.id}">✏️ সম্পাদনা</button><button type="button" class="a-btn danger sm" data-rsdel="${a.id}">🗑️</button></div></div>`).join('') || '<p class="hint">কোনো আবেদন পাওয়া যায়নি।</p>');
 }
 function rsMut(fn, okMsg){
@@ -4683,7 +4735,7 @@ $('v-rescrutiny').addEventListener('click', async e => {
     if(!cur.open && !cur.methods.some(m => m.on !== false) && !await askConfirm({ title:'পেমেন্ট মাধ্যম নেই', icon:'💳', tone:'warn', confirmText:'তবু চালু করুন', message:'এখনো কোনো পেমেন্ট মাধ্যম যোগ করা হয়নি। তবু আবেদন চালু করবেন?' })) return;
     if(rsMut(o => { o.open = !o.open; }, cur.open ? 'আবেদন বন্ধ হয়েছে' : 'আবেদন চালু হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': আবেদন ' + (cur.open ? 'বন্ধ' : 'চালু') + ' করা হয়েছে'); renderRs(); refreshPublic(); }
   }
-  else if(t.id === 'rsSaveCfg'){ if(rsMut(o => { o.fee = $('rsFee').value.trim(); o.deadline = $('rsDl').value; o.note = $('rsNote').value.trim(); }, 'তথ্য সংরক্ষিত হয়েছে')){ renderRs(); refreshPublic(); } }
+  else if(t.id === 'rsSaveCfg'){ if(rsMut(o => { o.fee = $('rsFee').value.trim(); o.deadline = $('rsDl').value; o.note = $('rsNote').value.trim(); o.rules = $('rsRules').value.trim(); }, 'তথ্য সংরক্ষিত হয়েছে')){ renderRs(); refreshPublic(); } }
   else if(t.id === 'rsAddM'){
     const name = $('rsMName').value.trim(), number = $('rsMNum').value.trim(); if(!name || !number) return toast('মাধ্যমের নাম ও নম্বর দিন', 'err');
     if(rsMut(o => { o.methods.push({ id:rsId(), name, number, kind:$('rsMKind').value, note:$('rsMNote').value.trim(), on:true }); }, 'পেমেন্ট মাধ্যম যোগ হয়েছে')){ renderRs(); refreshPublic(); }
@@ -4693,16 +4745,17 @@ $('v-rescrutiny').addEventListener('click', async e => {
   else if(t.id === 'rsAppSave'){
     const roll = $('rsFRoll').value.trim(); if(!roll) return toast('রোল নম্বর দিন', 'err');
     let name = $('rsFName').value.trim(); if(!name){ const f = Store.records(y).find(x => String(x.r.roll) === roll); if(f) name = f.r.name || ''; }
-    const rec = { roll, name, cls:$('rsFCls').value.trim(), phone:$('rsFPhone').value.trim(), subjects:$('rsFSub').value.trim(), amount:$('rsFAmt').value.trim(), method:$('rsFMeth').value, trx:$('rsFTrx').value.trim(), st:$('rsFSt').value, note:$('rsFNoteA').value.trim() };
+    const rec = { roll, name, cls:$('rsFCls').value.trim(), phone:$('rsFPhone').value.trim(), inst:$('rsFInst').value.trim(), guardian:$('rsFGuard').value.trim(), payPhone:$('rsFPayPhone').value.trim(), reason:$('rsFReason').value.trim(), subjects:$('rsFSub').value.trim(), amount:$('rsFAmt').value.trim(), method:$('rsFMeth').value, trx:$('rsFTrx').value.trim(), st:$('rsFSt').value, note:$('rsFNoteA').value.trim() };
     const eid = rsState.edit;
-    if(rsMut(o => { if(eid){ const a = o.apps.find(x => x.id === eid); if(!a) return false; Object.assign(a, rec); } else o.apps.push(Object.assign({ id:rsId(), created:new Date().toISOString() }, rec)); }, eid ? 'সংশোধিত হয়েছে' : 'আবেদন যোগ হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': রোল ' + roll + (eid ? ' সংশোধন' : ' আবেদন যোগ')); rsState.edit = ''; renderRs(); }
+    if(rsMut(o => { if(eid){ const a = o.apps.find(x => x.id === eid); if(!a) return false; Object.assign(a, rec); } else o.apps.push(Object.assign({ id:rsAppId(y), created:new Date().toISOString() }, rec)); }, eid ? 'সংশোধিত হয়েছে' : 'আবেদন যোগ হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': রোল ' + roll + (eid ? ' সংশোধন' : ' আবেদন যোগ')); rsState.edit = ''; renderRs(); }
   }
   else if(t.id === 'rsAppCancel'){ rsState.edit = ''; renderRs(); }
   else if(d.rsedit){ rsState.edit = d.rsedit; renderRs(); $('rsFRoll').scrollIntoView({ block:'center' }); }
   else if(d.rsdel){ if(!await askConfirm({ title:'আবেদনটি মুছবেন?', icon:'🗑️', tone:'danger', confirmText:'মুছুন', message:'এটি ফেরত আনা যাবে না।' })) return; if(rsMut(o => { o.apps = o.apps.filter(x => x.id !== d.rsdel); }, 'মুছে ফেলা হয়েছে')) rsDrawList(); }
+  else if(t.id === 'rsPull'){ await rsPull(true); }
   else if(t.id === 'rsCsv'){
     const o = Store.rs(y), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const rows = [['রোল', 'নাম', 'শ্রেণি', 'মোবাইল', 'বিষয়', 'ফি', 'মাধ্যম', 'ট্রানজেকশন আইডি', 'অবস্থা', 'তারিখ', 'মন্তব্য']].concat(o.apps.map(a => [a.roll, a.name, a.cls, a.phone, a.subjects, a.amount, a.method, a.trx, RS_ST[a.st] || a.st, String(a.created).slice(0, 10), a.note]));
+    const rows = [['Application ID', 'রোল', 'নাম', 'শ্রেণি', 'প্রতিষ্ঠান', 'অভিভাবক', 'মোবাইল', 'আবেদনের কারণ', 'বিষয়', 'ফি', 'মাধ্যম', 'পেমেন্ট নম্বর', 'ট্রানজেকশন আইডি', 'অবস্থা', 'তারিখ', 'মন্তব্য']].concat(o.apps.map(a => [a.id, a.roll, a.name, a.cls, a.inst, a.guardian, a.phone, a.reason, a.subjects, a.amount, a.method, a.payPhone, a.trx, RS_ST[a.st] || a.st, String(a.created).slice(0, 10), a.note]));
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type:'text/csv;charset=utf-8' }));
     const l = document.createElement('a'); l.href = url; l.download = 'punoniriksha-' + y + '.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
@@ -4714,6 +4767,127 @@ $('v-rescrutiny').addEventListener('change', e => {
   else if(t.dataset.rsst){ if(rsMut(o => { const a = o.apps.find(x => x.id === t.dataset.rsst); if(!a) return false; a.st = t.value; }, 'অবস্থা বদলানো হয়েছে')) rsDrawList(); }
 });
 $('v-rescrutiny').addEventListener('input', e => { if(e.target.id === 'rsQ'){ rsState.q = e.target.value; rsDrawList(); } });
+
+
+/* ---------- পাবলিক: খাতা পুনঃনিরীক্ষণ আবেদন ---------- */
+const rsEn = s => String(s ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const rsNormTrx = s => rsEn(s).trim().toUpperCase().replace(/\s+/g, '');
+function rsAppId(y){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint32Array(6); crypto.getRandomValues(r); return 'RS' + rsEn(y).replace(/\D/g, '').slice(-4) + '-' + Array.from(r, v => A[v % A.length]).join(''); }
+const RS_PAGES = ['#rs', '#rspay', '#rsform'];
+const RS_PUB_ST = { pending:'⏳ আবেদন জমা হয়েছে — যাচাই চলছে', paid:'✅ পেমেন্ট যাচাই হয়েছে — আবেদন প্রক্রিয়াধীন', done:'🎉 আবেদন সম্পন্ন হয়েছে', rejected:'❌ আবেদন বাতিল হয়েছে' };
+const rsFlow = { y:'', method:'', payPhone:'', amount:'', trx:'' };
+let rsDone = null;
+function renderRsPage(){
+  const h = location.hash, host = $('rsPageBody'); if(!host) return;
+  if(h !== '#rsform') rsDone = null;
+  const loading = Cloud.on && Cloud.state() === 'loading', open = Store.rsOpen();
+  const head = (t, p) => `<div class="sec-head" style="margin-top:20px"><h2>${t}</h2><p>${p}</p></div>`;
+  if(!open.some(o => o.year === rsFlow.y)) rsFlow.y = open[0] ? open[0].year : '';
+  const cur = open.find(o => o.year === rsFlow.y);
+  if(h === '#rs'){
+    host.innerHTML = head('খাতা পুনঃনিরীক্ষণ আবেদন', 'ওয়েবসাইটের আবেদন প্রক্রিয়া') + `
+      <ol class="rs-steps">
+        <li><b>ধাপ ১: আবেদন ফি প্রদান</b><span>নির্ধারিত বিকাশ/নগদ নম্বরে আবেদন ফি পাঠাবেন।</span></li>
+        <li><b>ধাপ ২: পেমেন্টের তথ্য দিন</b><span>Transaction ID, পেমেন্ট নম্বর ও টাকার পরিমাণ দিয়ে পরবর্তী ধাপে যাবেন।</span></li>
+        <li><b>ধাপ ৩: আবেদন ফরম পূরণ</b><span>শিক্ষার্থীর নাম, রোল, শ্রেণি, প্রতিষ্ঠান, অভিভাবকের নাম, মোবাইল নম্বর ও আবেদনের কারণ লিখবেন।</span></li>
+        <li><b>ধাপ ৪: আবেদন জমা</b><span>জমা হলে একটি ইউনিক Application ID পাবেন। কর্তৃপক্ষ আপনার পেমেন্ট যাচাই করবে।</span></li>
+        <li><b>ধাপ ৫: আবেদন ট্র্যাকিং</b><span>Application ID ও রোল নম্বর দিয়ে আবেদনের অবস্থা দেখতে পারবেন।</span></li>
+      </ol>` + (cur && cur.rules ? `<div class="rs-box"><h3>📋 আবেদনের নিয়মাবলি</h3><p style="white-space:pre-line;line-height:1.8">${esc(cur.rules)}</p></div>` : '') + (loading ? '<div class="rs-box rs-closed">লোড হচ্ছে…</div>' : cur ? `<div class="rs-box"><h3>🟢 আবেদন চালু আছে</h3>
+        ${open.length > 1 ? `<label class="f">কোন সালের জন্য আবেদন?</label><select id="rsYSel">${open.map(o => `<option value="${esc(o.year)}"${o.year === cur.year ? ' selected' : ''}>${esc(o.year)}</option>`).join('')}</select>` : `<p><b>সাল:</b> ${esc(cur.year)}</p>`}
+        ${cur.fee ? `<p><b>আবেদন ফি:</b> ${esc(toBn(cur.fee))} টাকা</p>` : ''}${cur.deadline ? `<p><b>শেষ তারিখ:</b> ${esc(rsDate(cur.deadline))}</p>` : ''}${cur.note ? `<p style="white-space:pre-line">${esc(cur.note)}</p>` : ''}
+        <a class="rs-go" href="#rspay" style="display:block;margin-top:14px">📝 আবেদন করুন</a></div>` : '<div class="rs-box rs-closed">বর্তমানে খাতা পুনঃনিরীক্ষণের আবেদন চালু নেই। চালু হলে এখানে জানানো হবে।</div>') + `
+      <div class="rs-box"><h3>🔎 আবেদনের অবস্থা দেখুন</h3><label class="f">Application ID</label><input id="rsTId" autocomplete="off" placeholder="যেমন: RS2026-AB12CD" style="text-transform:uppercase"><label class="f">রোল নম্বর</label><input id="rsTRoll" inputmode="numeric" autocomplete="off" placeholder="আপনার রোল নম্বর"><button type="button" class="rs-go" id="rsTrack">অবস্থা দেখুন</button><div class="rs-err" id="rsTErr"></div><div id="rsTOut"></div></div>`;
+    return;
+  }
+  if(!cur){ if(loading) host.innerHTML = '<div class="rs-box rs-closed">লোড হচ্ছে…</div>'; else location.hash = '#rs'; return; }
+  if(h === '#rspay'){
+    host.innerHTML = head('পেমেন্ট করুন', 'আবেদন ফি পাঠিয়ে পেমেন্টের তথ্য দিন (' + esc(cur.year) + ')') + `<div class="rs-box">
+      ${cur.fee ? `<div class="rs-sum">আবেদন ফি: <b>${esc(toBn(cur.fee))} টাকা</b></div>` : ''}
+      ${cur.methods.length ? `<h3>১. পেমেন্ট মাধ্যম বাছুন</h3>${cur.methods.map((m, i) => `<label class="rs-meth${rsFlow.method === m.name ? ' on' : ''}"><input type="radio" name="rsM" value="${esc(m.name)}"${rsFlow.method === m.name ? ' checked' : ''}><span><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''}<br>${esc(toBn(m.number))}${m.note ? '<small>' + esc(m.note) + '</small>' : ''}</span><button type="button" data-rscopy="${esc(m.number)}">কপি</button></label>`).join('')}` : '<div class="rs-sum">পেমেন্ট মাধ্যমের তথ্য এখনো যোগ করা হয়নি।</div>'}
+      <h3 style="margin-top:14px">২. পেমেন্টের তথ্য দিন</h3>
+      <label class="f">যে নম্বর/হিসাব থেকে টাকা পাঠিয়েছেন</label><input id="rsPPhone" inputmode="numeric" autocomplete="off" value="${esc(rsFlow.payPhone)}" placeholder="০১XXXXXXXXX">
+      <label class="f">টাকার পরিমাণ</label><input id="rsPAmt" inputmode="numeric" autocomplete="off" value="${esc(rsFlow.amount || rsEn(cur.fee))}" placeholder="যেমন ১০০">
+      <label class="f">Transaction ID</label><input id="rsPTrx" autocomplete="off" value="${esc(rsFlow.trx)}" placeholder="যেমন 9K3XXXXXXX" style="text-transform:uppercase">
+      <button type="button" class="rs-go" id="rsPayNext">পরবর্তী ধাপ →</button></div>
+      <div class="rs-err" id="rsErr"></div><p style="text-align:center"><a href="#rs">← নির্দেশনায় ফিরুন</a></p>`;
+    return;
+  }
+  if(h === '#rsform'){
+    if(rsDone){
+      host.innerHTML = head('আবেদন জমা হয়েছে ✅', 'নিচের Application ID সংরক্ষণ করুন') + `<div class="rs-box"><p style="text-align:center">আপনার Application ID</p><div class="rs-id">${esc(rsDone.id)}</div>
+        <button type="button" class="rs-go" data-rscopy="${esc(rsDone.id)}">📋 ID কপি করুন</button>
+        <div class="rs-sum" style="margin-top:14px">রোল: <b>${esc(toBn(rsDone.roll))}</b> • সাল: ${esc(rsDone.y)}<br>অবস্থা দেখতে Application ID ও রোল নম্বর লাগবে। স্ক্রিনশট রেখে দিন।</div>
+        <a class="rs-go" href="#rs" style="display:block;margin-top:12px;background:#fff;color:var(--emerald-800);border:2px solid var(--emerald-500)">🔎 আবেদনের অবস্থা দেখুন</a></div>`;
+      return;
+    }
+    if(!rsFlow.trx){ location.hash = '#rspay'; return; }
+    host.innerHTML = head('আবেদন ফরম', 'শিক্ষার্থীর তথ্য ও আবেদনের কারণ লিখুন (' + esc(cur.year) + ')') + `<div class="rs-box">
+      <div class="rs-sum">পেমেন্ট: <b>${esc(rsFlow.method || '—')}</b> • ৳${esc(toBn(rsFlow.amount))} • Trx ID: <b>${esc(rsFlow.trx)}</b> <a href="#rspay">(বদলান)</a></div>
+      <label class="f">শিক্ষার্থীর নাম *</label><input id="rsAName" maxlength="100" autocomplete="off">
+      <label class="f">রোল নম্বর *</label><input id="rsARoll" inputmode="numeric" maxlength="12" autocomplete="off">
+      <label class="f">শ্রেণি *</label><input id="rsACls" maxlength="30" autocomplete="off">
+      <label class="f">প্রতিষ্ঠান *</label><input id="rsAInst" maxlength="120" autocomplete="off">
+      <label class="f">অভিভাবকের নাম *</label><input id="rsAGuard" maxlength="100" autocomplete="off">
+      <label class="f">মোবাইল নম্বর *</label><input id="rsAPhone" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="০১XXXXXXXXX">
+      <label class="f">আবেদনের কারণ *</label><textarea id="rsAReason" maxlength="400" placeholder="কোন বিষয়ে ও কেন খাতা পুনঃনিরীক্ষণ চান"></textarea>
+      <button type="button" class="rs-go" id="rsSubmit">✅ আবেদন জমা দিন</button></div>
+      <div class="rs-err" id="rsErr"></div><p style="text-align:center"><a href="#rspay">← পেমেন্টের ধাপে ফিরুন</a></p>`;
+  }
+}
+async function rsPublicClick(e){
+  const t = e.target.closest('button'); if(!t) return;
+  const err = (m, id) => { const x = $(id || 'rsErr'); if(x) x.textContent = m; };
+  if(t.dataset.rscopy !== undefined){ try{ await navigator.clipboard.writeText(t.dataset.rscopy); const o = t.textContent; t.textContent = '✔ কপি হয়েছে'; setTimeout(() => { t.textContent = o; }, 1500); }catch(x){ err('কপি করা যায়নি, নিজে লিখে নিন।'); } e.preventDefault(); return; }
+  const open = Store.rsOpen(), cur = open.find(o => o.year === rsFlow.y);
+  if(t.id === 'rsPayNext'){
+    if(!cur) return; err('');
+    const method = (document.querySelector('input[name=rsM]:checked') || {}).value || '', payPhone = rsEn($('rsPPhone').value).trim(), amount = rsEn($('rsPAmt').value).trim(), trx = rsNormTrx($('rsPTrx').value);
+    if(cur.methods.length && !method) return err('পেমেন্ট মাধ্যম বাছুন।');
+    if(!/^\d{6,20}$/.test(payPhone)) return err('যে নম্বর/হিসাব থেকে টাকা পাঠিয়েছেন তা সঠিকভাবে লিখুন (শুধু সংখ্যা)।');
+    const need = parseFloat(rsEn(cur.fee));
+    if(!/^\d{1,9}$/.test(amount) || +amount <= 0) return err('টাকার পরিমাণ সঠিকভাবে লিখুন।');
+    if(!isNaN(need) && +amount < need) return err('আবেদন ফি কমপক্ষে ' + toBn(need) + ' টাকা।');
+    if(!/^[A-Z0-9]{6,30}$/.test(trx)) return err('সঠিক Transaction ID দিন (ইংরেজি অক্ষর ও সংখ্যা, কমপক্ষে ৬টি)।');
+    t.disabled = true; t.textContent = 'যাচাই হচ্ছে…';
+    try{ if(await Cloud.rsTrxUsed(trx)){ t.disabled = false; t.textContent = 'পরবর্তী ধাপ →'; return err('এই Transaction ID দিয়ে আগেই আবেদন করা হয়েছে।'); } }
+    catch(x){ console.error(x); t.disabled = false; t.textContent = 'পরবর্তী ধাপ →'; return err('সার্ভারে সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
+    Object.assign(rsFlow, { method, payPhone, amount, trx }); location.hash = '#rsform';
+  }
+  else if(t.id === 'rsSubmit'){
+    if(!cur || !rsFlow.trx) return; err('');
+    const g = id => $(id).value.trim().replace(/\s+/g, ' '), roll = rsEn(g('rsARoll')), phone = rsEn(g('rsAPhone'));
+    const f = { name:g('rsAName'), cls:g('rsACls'), inst:g('rsAInst'), guardian:g('rsAGuard'), reason:g('rsAReason') };
+    if(f.name.length < 2) return err('শিক্ষার্থীর নাম লিখুন।');
+    if(!/^\d{1,12}$/.test(roll)) return err('রোল নম্বর সঠিকভাবে লিখুন (শুধু সংখ্যা)।');
+    if(!f.cls) return err('শ্রেণি লিখুন।'); if(!f.inst) return err('প্রতিষ্ঠানের নাম লিখুন।'); if(f.guardian.length < 2) return err('অভিভাবকের নাম লিখুন।');
+    if(!/^01\d{9}$/.test(phone)) return err('সঠিক মোবাইল নম্বর দিন (১১ সংখ্যা, ০১ দিয়ে শুরু)।');
+    if(f.reason.length < 5) return err('আবেদনের কারণ লিখুন।');
+    const app = Object.assign({ id:rsAppId(cur.year), y:cur.year, roll, phone, method:rsFlow.method, payPhone:rsFlow.payPhone, amount:rsFlow.amount, trx:rsFlow.trx, st:'pending', created:new Date().toISOString() }, f);
+    t.disabled = true; t.textContent = 'জমা হচ্ছে…';
+    try{ await Cloud.rsSubmit(app); rsDone = app; Object.assign(rsFlow, { method:'', payPhone:'', amount:'', trx:'' }); renderRsPage(); window.scrollTo({ top:0 }); }
+    catch(x){ console.error(x); t.disabled = false; t.textContent = '✅ আবেদন জমা দিন'; err(x && x.code === 'app/timeout' ? 'ইন্টারনেট ধীর। একটু পরে আবার চেষ্টা করুন।' : 'জমা দেওয়া যায়নি। Transaction ID আগে ব্যবহৃত হয়ে থাকতে পারে বা আবেদন বন্ধ হয়ে গেছে।'); }
+  }
+  else if(t.id === 'rsTrack'){
+    const id = $('rsTId').value.trim().toUpperCase(), roll = rsEn($('rsTRoll').value).trim(), out = $('rsTOut'); err('', 'rsTErr'); out.innerHTML = '';
+    if(!/^[A-Z0-9-]{6,40}$/.test(id) || !/^\d{1,12}$/.test(roll)) return err('Application ID ও রোল নম্বর সঠিকভাবে লিখুন।', 'rsTErr');
+    t.disabled = true; t.textContent = 'খোঁজা হচ্ছে…';
+    try{ const r = await Cloud.rsTrack(id);
+      if(!r || rsEn(r.roll) !== roll) err('এই Application ID ও রোল নম্বরের কোনো আবেদন পাওয়া যায়নি।', 'rsTErr');
+      else out.innerHTML = `<div class="rs-trk"><b>${esc(RS_PUB_ST[r.st] || r.st)}</b><br>Application ID: ${esc(id)}<br>রোল: ${esc(toBn(r.roll))} • সাল: ${esc(r.y)}${r.created ? '<br>জমার তারিখ: ' + esc(toBn(new Date(r.created).toLocaleDateString('en-GB'))) : ''}</div>`; }
+    catch(x){ console.error(x); err('সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।', 'rsTErr'); }
+    t.disabled = false; t.textContent = 'অবস্থা দেখুন';
+  }
+}
+$('rsPage').addEventListener('click', rsPublicClick);
+$('rsPage').addEventListener('change', e => {
+  if(e.target.id === 'rsYSel') rsFlow.y = e.target.value;
+  else if(e.target.name === 'rsM'){ rsFlow.method = e.target.value; document.querySelectorAll('.rs-meth').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); }
+});
+async function rsPull(manual){
+  if(!Cloud.on || Store.cloudMode() !== 'admin') return;
+  try{ const n = await Cloud.pullRs(); if(n){ if($('rsList')) rsDrawList(); toast(toBn(n) + 'টি নতুন আবেদন এসেছে'); } else if(manual) toast('নতুন আবেদন নেই'); }
+  catch(e){ console.warn(e); if(manual) toast('আবেদন আনা যায়নি — Firestore rules দেখুন', 'err'); }
+}
 
 let authed = false, fails = 0, lockUntil = 0;
 function setAuthed(v){
@@ -4764,6 +4938,7 @@ function route(){
   document.body.classList.toggle('page-result', location.hash === '#result');
   document.body.classList.toggle('page-papers', location.hash === '#papers');
   document.body.classList.toggle('page-seatv', location.hash === '#seatview');
+  document.body.classList.toggle('page-rs', RS_PAGES.includes(location.hash)); if(RS_PAGES.includes(location.hash)) renderRsPage(); else rsDone = null;
   $('pmSeat').hidden = !Store.seatPubLabels().length;
   if(location.hash === '#seatview') fillSeatView();
   $('publicSite').hidden = admin;
@@ -4773,7 +4948,7 @@ function route(){
   $('adminShell').hidden = !authed;
   document.title = admin ? 'এডমিন | স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন' : (window.__pubTitle || PUBLIC_TITLE);
   closeMenu();
-  const tgt = location.hash.length > 1 && !['#admin', '#result', '#home', '#preview', '#papers', '#seatview'].includes(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  const tgt = location.hash.length > 1 && !['#admin', '#result', '#home', '#preview', '#papers', '#seatview', '#rs', '#rspay', '#rsform'].includes(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if(tgt) tgt.scrollIntoView(); else window.scrollTo({top:0});
   if(admin && !authed) setTimeout(() => $('loginId').focus(), 50);
   if(admin && Cloud.on && !authed) Cloud.ensureAdmin();
@@ -4834,7 +5009,7 @@ function gateMode(){
   $('loginBtn').textContent = su ? 'সেটআপ সম্পন্ন করুন' : 'লগিন করুন';
   if(Cloud.on && Cloud.why() === 'file') $('loginErr').textContent = 'এই ফাইলটি ফোনের ফাইল থেকে সরাসরি খুললে লগিন হবে না। সাইটটি হোস্টিং-এ (https লিংকে) তুলে সেই লিংক দিয়ে খুলুন।';
 }
-function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; if(location.hash === '#seatview') fillSeatView(); applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); renderPublicRs(); fitBanner(); }
+function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; if(location.hash === '#seatview') fillSeatView(); applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); renderPublicRs(); if(RS_PAGES.includes(location.hash)) renderRsPage(); fitBanner(); }
 route();
 Cloud.start();
 </script>
