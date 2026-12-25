@@ -368,6 +368,28 @@ footer .copy{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,
 #adminApp .ck-st.pub{background:#e6f6ec;color:#14532d}#adminApp .ck-st.draft{background:#fff4e0;color:#8a4b00}
 #adminApp .se-bulk{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 #adminApp .pl-un{display:flex;flex-wrap:wrap;gap:6px}#adminApp .pl-un span{background:#fff4e0;border-radius:8px;padding:4px 8px;font-size:.85rem}
+#rsPublic{padding:18px 0 2px}
+#rsPublic .rs-card{background:#fff;border:1px solid #cfe5db;border-left:6px solid #d4a72c;border-radius:18px;padding:16px 18px;box-shadow:0 6px 22px rgba(6,64,52,.08);margin-bottom:12px}
+#rsPublic .rs-card h3{font-size:1.15rem;color:#06503f;margin:0 0 6px}
+#rsPublic .rs-card p{margin:4px 0;line-height:1.7;white-space:pre-line}
+#rsPublic .rs-m{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+#rsPublic .rs-m div{background:#f2faf6;border-radius:12px;padding:8px 12px;line-height:1.6}
+#rsPublic .rs-m b{color:#06503f}
+body.page-result #rsPublic,body.page-papers #rsPublic,body.page-seatv #rsPublic,body.tmode #rsPublic{display:none}
+#adminApp .rs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#adminApp .rs-badge{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+#adminApp .rs-badge.on{background:#e4f6ea;color:#14532d}#adminApp .rs-badge.off{background:#f3e9e8;color:#8b2a22}
+#adminApp .rs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+#adminApp .rs-grid label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--muted)}
+#adminApp .rs-grid .w{grid-column:1/-1}
+#adminApp .rs-me{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px;background:#fff}
+#adminApp .rs-me.off{opacity:.6;background:#f7f7f7}
+#adminApp .rs-me small{display:block;color:var(--muted)}
+#adminApp .rs-ap{border:1px solid var(--line);border-left:5px solid #e69b00;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+#adminApp .rs-ap.st-paid{border-left-color:#2f6f9f}#adminApp .rs-ap.st-done{border-left-color:#1f8a52}#adminApp .rs-ap.st-rejected{border-left-color:#c0392b;background:#fdf5f4}
+#adminApp .rs-ap .m{font-size:.86rem;color:#444;line-height:1.7;margin:4px 0 8px;overflow-wrap:anywhere}
+#adminApp .rs-ap .b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#adminApp .rs-flt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 #adminApp .pl-cfs{max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
 #adminApp .pl-cf{border:1px solid var(--line);border-left:5px solid #e69b00;border-radius:12px;padding:10px 12px;background:#fffaf0;font-size:.88rem}
 #adminApp .pl-cf.same{border-left-color:#d9534f;background:#fff5f4}
@@ -1171,6 +1193,9 @@ body.page-papers .back-home{display:flex}
 </section>
 
 <!-- পরীক্ষার পরিচিতি -->
+<!-- খাতা পুনঃনিরীক্ষণ (পাবলিক ঘোষণা) -->
+<section id="rsPublic" hidden><div class="container"><div id="rsBody"></div></div></section>
+
 <section id="about-exam">
   <div class="container">
     <div class="sec-head"><h2 id="aeHead"></h2><p id="aeSub"></p></div>
@@ -1269,6 +1294,7 @@ body.page-papers .back-home{display:flex}
       <button data-view="notices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>নোটিশ</button>
       <button data-view="promo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 8a5 5 0 0 1 0 8"/></svg>হোমপেইজ ঘোষণা</button>
       <button data-view="seat" class="menu-seat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/></svg>সিট প্ল্যান</button>
+      <button data-view="rescrutiny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>পুনঃনিরীক্ষণ ড্যাশবোর্ড</button>
       <button data-view="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6M9 12h6"/></svg>পরীক্ষার পরিচিতি</button>
       <button data-view="papers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6"/></svg>প্রশ্নপত্র আর্কাইভ</button>
       <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>সেটিংস</button>
@@ -1343,6 +1369,7 @@ body.page-papers .back-home{display:flex}
       <section class="view" id="v-about"></section>
       <section class="view" id="v-promo"></section>
       <section class="view" id="v-seat"></section>
+      <section class="view" id="v-rescrutiny"></section>
       <section class="view" id="v-papers"></section>
       <section class="view" id="v-settings"></section>
     </main>
@@ -1545,12 +1572,13 @@ const Cloud = (() => {
   }
   function derive(db){
     const years = db.years || [], pubYears = years.filter(y => y.published);
-    const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {} });
+    const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {}, rescrutiny:db.rescrutiny || {} });
     const pub = JSON.stringify({
       years: pubYears.map(y => ({ label:y.label, published:true, sigUrl:y.sigUrl || '', sigName:y.sigName || '', sigTitle:y.sigTitle || '' })),
       counts: Object.fromEntries(pubYears.map(y => [y.label, Object.keys(db.results[y.label] || {}).length])),
       pub: pubYears.map(y => y.label),
       seatPub: (db.seatYears || []).filter(y => y.published).map(y => y.label),
+      rs: Object.fromEntries(Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', methods:(o.methods || []).filter(m => m.on !== false).map(m => ({ name:m.name, number:m.number, kind:m.kind || '', note:m.note || '' })) }])),
       settings: db.settings || {},
       notices: (db.notices || []).filter(n => n.published),
       papers: (db.papers || []).filter(p => p.published !== false).map(p => ({ id:p.id, year:p.year, title:p.title, kind:p.kind, link:p.link || '', url:p.url || '', fileName:p.fileName || '', size:p.size || 0, published:true, created:p.created || '' }))
@@ -1722,7 +1750,7 @@ const Store = (() => {
   const api = {
     get persistent(){ load(); return cloud ? true : persistent; },
     cloudMode(){ return cloud; }, raw(){ return load(); },
-    loadPublic(p){ cloud = 'public'; db = { years:p.years || [], results:{}, log:[], settings:p.settings || {}, notices:p.notices || [], papers:p.papers || [], counts:p.counts || {}, seatPub:p.seatPub || [] }; },
+    loadPublic(p){ cloud = 'public'; db = { rs:p.rs || {}, years:p.years || [], results:{}, log:[], settings:p.settings || {}, notices:p.notices || [], papers:p.papers || [], counts:p.counts || {}, seatPub:p.seatPub || [] }; },
     useAdminDb(d){ cloud = 'admin'; db = Object.assign(blank(), d); db.years = db.years || []; db.results = db.results || {}; db.log = db.log || []; },
     toPublic(){ cloud = 'public'; db = blank(); },
     years(){ return load().years.slice().sort((a,b) => b.label.localeCompare(a.label)); },
@@ -1783,6 +1811,10 @@ const Store = (() => {
     addNotice(o){ load(); (db.notices = db.notices || []).push(Object.assign({ id:'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created:new Date().toISOString() }, o)); return save(); },
     updateNotice(id, o){ load(); const n = (db.notices || []).find(x => x.id === id); if(!n) return false; const prev = Object.assign({}, n); Object.assign(n, o, { updated:new Date().toISOString() }); if(!save()){ Object.assign(n, prev); return false; } return true; },
     deleteNotice(id){ load(); const i = (db.notices || []).findIndex(x => x.id === id); if(i < 0) return false; const [prev] = db.notices.splice(i, 1); if(!save()){ db.notices.splice(i, 0, prev); return false; } return true; },
+    rs(label){ const o = (load().rescrutiny || {})[label]; return o ? JSON.parse(JSON.stringify(o)) : { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }; },
+    saveRs(label, o){ load(); db.rescrutiny = db.rescrutiny || {}; const old = db.rescrutiny[label]; db.rescrutiny[label] = o; if(!save()){ if(old) db.rescrutiny[label] = old; else delete db.rescrutiny[label]; return false; } return true; },
+    rsOpen(){ load(); const rows = cloud === 'public' ? Object.entries(db.rs || {}) : Object.entries(db.rescrutiny || {}).filter(([, o]) => o.open).map(([y, o]) => [y, { fee:o.fee || '', deadline:o.deadline || '', note:o.note || '', methods:(o.methods || []).filter(m => m.on !== false) }]);
+      return rows.map(([year, o]) => Object.assign({ year }, o)).sort((a, b) => b.year.localeCompare(a.year)); },
     yearSig(label){ const y = load().years.find(x => x.label === label) || {}; return { url:y.sigUrl || '', name:y.sigName || '', title:y.sigTitle || '' }; },
     setYearSig(label, o){ const y = load().years.find(x => x.label === label); if(!y) return false;
       ['sigUrl','sigName','sigTitle'].forEach(k => { const v = o[k]; if(v) y[k] = v; else delete y[k]; }); return save(); },
@@ -2252,11 +2284,11 @@ fitBanner();
 /* ================= এডমিন ড্যাশবোর্ড ================= */
 const ADMIN_TITLES = {
   dashboard:'ড্যাশবোর্ড', years:'পরীক্ষার বছর', students:'পরীক্ষার্থী',
-  results:'ফলাফল আপলোড', check:'ফলাফল যাচাই', grading:'গ্রেডিং সিস্টেম', notices:'নোটিশ', about:'পরীক্ষার পরিচিতি', promo:'হোমপেইজ ঘোষণা', seat:'সিট প্ল্যান ড্যাশবোর্ড', papers:'প্রশ্নপত্র আর্কাইভ', settings:'সেটিংস'
+  results:'ফলাফল আপলোড', check:'ফলাফল যাচাই', grading:'গ্রেডিং সিস্টেম', notices:'নোটিশ', about:'পরীক্ষার পরিচিতি', promo:'হোমপেইজ ঘোষণা', seat:'সিট প্ল্যান ড্যাশবোর্ড', rescrutiny:'পুনঃনিরীক্ষণ ড্যাশবোর্ড', papers:'প্রশ্নপত্র আর্কাইভ', settings:'সেটিংস'
 };
 
 // ড্যাশবোর্ড ছাড়া বাকি ভিউগুলোর জন্য "শীঘ্রই আসছে" প্যানেল
-Object.keys(ADMIN_TITLES).filter(k => !['dashboard','years','results','grading','settings','students','notices','about','papers','promo','seat','check'].includes(k)).forEach(k => {
+Object.keys(ADMIN_TITLES).filter(k => !['dashboard','years','results','grading','settings','students','notices','about','papers','promo','seat','check','rescrutiny'].includes(k)).forEach(k => {
   $('v-'+k).innerHTML = `<div class="panel"><div class="empty"><span class="e">🛠️</span>
     <b>${ADMIN_TITLES[k]} <span class="tag">শীঘ্রই আসছে</span></b>এই বিভাগটি পরবর্তী ধাপে তৈরি করা হবে।</div></div>`;
 });
@@ -2276,6 +2308,7 @@ function adminShow(view){
   if(view === 'about') renderAbout(true);
   if(view === 'promo') renderPromoAdmin();
   if(view === 'seat') renderSeat();
+  if(view === 'rescrutiny') renderRs();
   if(view === 'papers') renderPapers();
   $('sidebar').classList.remove('open');
   window.scrollTo({top:0});
@@ -4571,6 +4604,117 @@ $('rmModal').addEventListener('click', async e => {
 $('rmQ').addEventListener('input', () => { if(rmEd) rmDrawUn(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && rmEd && !$('rmModal').hidden) closeRmEd(); });
 
+
+/* ---------- খাতা পুনঃনিরীক্ষণ ড্যাশবোর্ড ---------- */
+const RS_ST = { pending:'অপেক্ষমাণ', paid:'পেমেন্ট যাচাইকৃত', done:'সম্পন্ন', rejected:'বাতিল' };
+const RS_KIND = ['পার্সোনাল', 'এজেন্ট', 'মার্চেন্ট', 'ব্যাংক হিসাব', 'অন্যান্য'];
+const rsState = { year:'', q:'', st:'', edit:'' };
+const rsId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const rsDate = d => d ? toBn(String(d).split('-').reverse().join('/')) : '';
+const rsYears = () => [...new Set([...Store.years().map(y => y.label), ...Store.seatYears().map(y => y.label)])].sort((a, b) => b.localeCompare(a));
+function renderPublicRs(){
+  const sec = $('rsPublic'), list = Store.rsOpen();
+  if(!list.length){ sec.hidden = true; return; }
+  $('rsBody').innerHTML = list.map(o => `<div class="rs-card"><h3>🔁 খাতা পুনঃনিরীক্ষণের আবেদন চলছে — ${esc(o.year)}</h3>${o.fee ? `<p><b>আবেদন ফি:</b> ${esc(toBn(o.fee))} টাকা</p>` : ''}${o.deadline ? `<p><b>আবেদনের শেষ তারিখ:</b> ${esc(rsDate(o.deadline))}</p>` : ''}${o.note ? `<p>${esc(o.note)}</p>` : ''}${(o.methods || []).length ? `<div class="rs-m">${o.methods.map(m => `<div><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''}: ${esc(toBn(m.number))}${m.note ? '<br>' + esc(m.note) : ''}</div>`).join('')}</div>` : ''}</div>`).join('');
+  sec.hidden = false;
+}
+function renderRs(){
+  const host = $('v-rescrutiny'), ys = rsYears();
+  const hero = '<div class="se-hero"><div class="se-ic">🔁</div><div><h2>পুনঃনিরীক্ষণ ড্যাশবোর্ড</h2><p>সাল অনুযায়ী খাতা পুনঃনিরীক্ষণের আবেদন চালু/বন্ধ করা, পেমেন্ট মাধ্যম যুক্ত করা ও আবেদন তালিকা সামলানোর জায়গা।</p></div></div>';
+  if(!ys.length){ host.innerHTML = hero + '<div class="panel"><div class="empty"><span class="e">📅</span><b>এখনো কোনো সাল নেই</b>আগে "পরীক্ষার সাল" অথবা সিট প্ল্যানে সাল যোগ করুন।</div></div>'; return; }
+  if(!ys.includes(rsState.year)) rsState.year = ys[0];
+  const y = rsState.year, o = Store.rs(y), ed = rsState.edit && o.apps.find(a => a.id === rsState.edit), a = ed || { amount:o.fee, st:'pending' };
+  const meths = o.methods.map(m => m.name).concat(['নগদ (সরাসরি)', 'অন্যান্য']);
+  host.innerHTML = hero + `
+    <div class="panel"><div class="rs-top"><select class="a-in" id="rsYear" aria-label="সাল" style="max-width:220px">${ys.map(v => `<option value="${esc(v)}"${v === y ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>
+      <span class="rs-badge ${o.open ? 'on' : 'off'}">${o.open ? '🟢 আবেদন চালু আছে' : '🔴 আবেদন বন্ধ'}</span>
+      <button type="button" class="a-btn ${o.open ? 'danger' : 'primary'}" id="rsTog">${o.open ? '⏹️ আবেদন বন্ধ করুন' : '▶️ আবেদন চালু করুন'}</button></div>
+      <p class="hint" style="margin:8px 0 0">চালু করলে পাবলিক সাইটের হোম পেইজে এই সালের আবেদনের ঘোষণা, ফি ও পেমেন্ট মাধ্যম দেখা যাবে। বন্ধ করলে ঘোষণা সরে যাবে।</p></div>
+    <div class="panel"><h3>⚙️ আবেদনের তথ্য (${esc(y)})</h3><div class="rs-grid">
+      <label>আবেদন ফি (টাকা)<input class="a-in" id="rsFee" inputmode="numeric" value="${esc(o.fee)}" placeholder="যেমন ১০০"></label>
+      <label>আবেদনের শেষ তারিখ<input class="a-in" id="rsDl" type="date" value="${esc(o.deadline)}"></label>
+      <label class="w">নির্দেশনা / নোট (পাবলিকে দেখাবে)<textarea class="a-in" id="rsNote" rows="3" placeholder="কীভাবে আবেদন করবেন, কোথায় যোগাযোগ করবেন ইত্যাদি">${esc(o.note)}</textarea></label></div>
+      <button type="button" class="a-btn primary" id="rsSaveCfg">💾 তথ্য সংরক্ষণ</button></div>
+    <div class="panel"><h3>💳 পেমেন্ট মাধ্যম</h3>
+      ${o.methods.map(m => `<div class="rs-me${m.on === false ? ' off' : ''}"><div><b>${esc(m.name)}</b>${m.kind ? ' (' + esc(m.kind) + ')' : ''} — ${esc(toBn(m.number))}${m.note ? '<small>' + esc(m.note) + '</small>' : ''}</div><div><button type="button" class="a-btn sm" data-rsmtog="${m.id}">${m.on === false ? 'চালু করুন' : 'বন্ধ করুন'}</button> <button type="button" class="a-btn danger sm" data-rsmdel="${m.id}">🗑️</button></div></div>`).join('') || '<p class="hint">এখনো কোনো পেমেন্ট মাধ্যম যোগ করা হয়নি।</p>'}
+      <div class="rs-grid"><label>মাধ্যমের নাম<input class="a-in" id="rsMName" placeholder="বিকাশ / নগদ / রকেট / ব্যাংক"></label>
+      <label>নম্বর / হিসাব নম্বর<input class="a-in" id="rsMNum" inputmode="numeric" placeholder="০১৭XXXXXXXX"></label>
+      <label>ধরন<select class="a-in" id="rsMKind">${RS_KIND.map(k => `<option>${k}</option>`).join('')}</select></label>
+      <label class="w">নির্দেশনা (ঐচ্ছিক)<input class="a-in" id="rsMNote" placeholder="যেমন: সেন্ড মানি করুন, রেফারেন্সে রোল লিখুন"></label></div>
+      <button type="button" class="a-btn primary sm" id="rsAddM">＋ মাধ্যম যোগ করুন</button></div>
+    <div class="panel"><h3>📝 আবেদন তালিকা (${esc(y)})</h3>
+      <details class="rs-form"${ed ? ' open' : ''}><summary class="a-btn sm" style="display:inline-block;margin-bottom:8px">${ed ? '✏️ আবেদন সম্পাদনা' : '＋ নতুন আবেদন যোগ করুন'}</summary>
+        <div class="rs-grid">
+          <label>রোল*<input class="a-in" id="rsFRoll" inputmode="numeric" value="${esc(a.roll || '')}"></label>
+          <label>নাম<input class="a-in" id="rsFName" value="${esc(a.name || '')}" placeholder="ফাঁকা রাখলে ফলাফল থেকে নেবে"></label>
+          <label>শ্রেণি<input class="a-in" id="rsFCls" value="${esc(a.cls || '')}"></label>
+          <label>মোবাইল<input class="a-in" id="rsFPhone" inputmode="tel" value="${esc(a.phone || '')}"></label>
+          <label class="w">যে বিষয়ের খাতা<input class="a-in" id="rsFSub" value="${esc(a.subjects || '')}" placeholder="যেমন: বাংলা, গণিত"></label>
+          <label>ফি (টাকা)<input class="a-in" id="rsFAmt" inputmode="numeric" value="${esc(a.amount || '')}"></label>
+          <label>পেমেন্ট মাধ্যম<select class="a-in" id="rsFMeth"><option value="">— বাছুন —</option>${meths.map(m => `<option${m === a.method ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+          <label>ট্রানজেকশন আইডি<input class="a-in" id="rsFTrx" value="${esc(a.trx || '')}"></label>
+          <label>অবস্থা<select class="a-in" id="rsFSt">${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === a.st ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="w">মন্তব্য<input class="a-in" id="rsFNoteA" value="${esc(a.note || '')}"></label></div>
+        <button type="button" class="a-btn primary" id="rsAppSave">💾 ${ed ? 'সংশোধন সংরক্ষণ' : 'আবেদন যোগ করুন'}</button>${ed ? ' <button type="button" class="a-btn" id="rsAppCancel">বাতিল</button>' : ''}
+      </details>
+      <div class="rs-flt"><input class="a-in" id="rsQ" type="search" placeholder="রোল, নাম বা ট্রানজেকশন আইডি" value="${esc(rsState.q)}" style="flex:1;min-width:160px"><select class="a-in" id="rsFlt"><option value="">সব অবস্থা</option>${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === rsState.st ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="a-btn sm" id="rsCsv">⬇️ CSV</button></div>
+      <div id="rsList"></div></div>`;
+  rsDrawList();
+}
+function rsDrawList(){
+  const o = Store.rs(rsState.year), q = nk(rsState.q), box = $('rsList'); if(!box) return;
+  const cnt = {}, sum = { got:0, wait:0 }; Object.keys(RS_ST).forEach(k => cnt[k] = 0);
+  o.apps.forEach(a => { cnt[a.st] = (cnt[a.st] || 0) + 1; const n = +a.amount || 0; if(a.st === 'paid' || a.st === 'done') sum.got += n; else if(a.st === 'pending') sum.wait += n; });
+  const rows = o.apps.filter(a => (!rsState.st || a.st === rsState.st) && (!q || nk([a.roll, a.name, a.trx, a.phone].join(' ')).includes(q))).sort((x, y) => String(y.created).localeCompare(String(x.created)));
+  box.innerHTML = `<div class="se-stats"><div><b>${toBn(o.apps.length)}</b><span>মোট আবেদন</span></div><div><b>${toBn(cnt.pending)}</b><span>অপেক্ষমাণ</span></div><div><b>${toBn(cnt.done + cnt.paid)}</b><span>যাচাইকৃত/সম্পন্ন</span></div><div><b>৳${toBn(sum.got)}</b><span>প্রাপ্ত ফি</span></div></div>` +
+    (rows.map(a => `<div class="rs-ap st-${a.st}"><div><b>রোল ${esc(toBn(a.roll))}</b> • ${esc(a.name || 'নাম নেই')}${a.cls ? ' (' + esc(a.cls) + ')' : ''}</div>
+      <div class="m">${a.subjects ? 'বিষয়: ' + esc(a.subjects) + '<br>' : ''}ফি: ৳${esc(toBn(a.amount || 0))}${a.method ? ' • ' + esc(a.method) : ''}${a.trx ? ' • ট্রানজেকশন: ' + esc(a.trx) : ''}${a.phone ? '<br>মোবাইল: ' + esc(toBn(a.phone)) : ''}${a.note ? '<br>মন্তব্য: ' + esc(a.note) : ''}<br>তারিখ: ${esc(toBn(new Date(a.created).toLocaleDateString('en-GB')))}</div>
+      <div class="b"><select class="a-in" data-rsst="${a.id}" style="max-width:190px">${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === a.st ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="a-btn sm" data-rsedit="${a.id}">✏️ সম্পাদনা</button><button type="button" class="a-btn danger sm" data-rsdel="${a.id}">🗑️</button></div></div>`).join('') || '<p class="hint">কোনো আবেদন পাওয়া যায়নি।</p>');
+}
+function rsMut(fn, okMsg){
+  const y = rsState.year, o = Store.rs(y), r = fn(o); if(r === false) return false;
+  if(!Store.saveRs(y, o)){ Store.reload(); toast('সংরক্ষণ করা যায়নি', 'err'); return false; }
+  if(okMsg) toast(okMsg); return true;
+}
+$('v-rescrutiny').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if(!t) return; const y = rsState.year, d = t.dataset;
+  if(t.id === 'rsTog'){
+    const cur = Store.rs(y);
+    if(!cur.open && !cur.methods.some(m => m.on !== false) && !await askConfirm({ title:'পেমেন্ট মাধ্যম নেই', icon:'💳', tone:'warn', confirmText:'তবু চালু করুন', message:'এখনো কোনো পেমেন্ট মাধ্যম যোগ করা হয়নি। তবু আবেদন চালু করবেন?' })) return;
+    if(rsMut(o => { o.open = !o.open; }, cur.open ? 'আবেদন বন্ধ হয়েছে' : 'আবেদন চালু হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': আবেদন ' + (cur.open ? 'বন্ধ' : 'চালু') + ' করা হয়েছে'); renderRs(); refreshPublic(); }
+  }
+  else if(t.id === 'rsSaveCfg'){ if(rsMut(o => { o.fee = $('rsFee').value.trim(); o.deadline = $('rsDl').value; o.note = $('rsNote').value.trim(); }, 'তথ্য সংরক্ষিত হয়েছে')){ renderRs(); refreshPublic(); } }
+  else if(t.id === 'rsAddM'){
+    const name = $('rsMName').value.trim(), number = $('rsMNum').value.trim(); if(!name || !number) return toast('মাধ্যমের নাম ও নম্বর দিন', 'err');
+    if(rsMut(o => { o.methods.push({ id:rsId(), name, number, kind:$('rsMKind').value, note:$('rsMNote').value.trim(), on:true }); }, 'পেমেন্ট মাধ্যম যোগ হয়েছে')){ renderRs(); refreshPublic(); }
+  }
+  else if(d.rsmtog){ if(rsMut(o => { const m = o.methods.find(x => x.id === d.rsmtog); if(!m) return false; m.on = m.on === false; })){ renderRs(); refreshPublic(); } }
+  else if(d.rsmdel){ if(!await askConfirm({ title:'পেমেন্ট মাধ্যম মুছবেন?', icon:'🗑️', tone:'danger', confirmText:'মুছুন', message:'পুরনো আবেদনের তথ্য অক্ষুণ্ণ থাকবে।' })) return; if(rsMut(o => { o.methods = o.methods.filter(x => x.id !== d.rsmdel); }, 'মুছে ফেলা হয়েছে')){ renderRs(); refreshPublic(); } }
+  else if(t.id === 'rsAppSave'){
+    const roll = $('rsFRoll').value.trim(); if(!roll) return toast('রোল নম্বর দিন', 'err');
+    let name = $('rsFName').value.trim(); if(!name){ const f = Store.records(y).find(x => String(x.r.roll) === roll); if(f) name = f.r.name || ''; }
+    const rec = { roll, name, cls:$('rsFCls').value.trim(), phone:$('rsFPhone').value.trim(), subjects:$('rsFSub').value.trim(), amount:$('rsFAmt').value.trim(), method:$('rsFMeth').value, trx:$('rsFTrx').value.trim(), st:$('rsFSt').value, note:$('rsFNoteA').value.trim() };
+    const eid = rsState.edit;
+    if(rsMut(o => { if(eid){ const a = o.apps.find(x => x.id === eid); if(!a) return false; Object.assign(a, rec); } else o.apps.push(Object.assign({ id:rsId(), created:new Date().toISOString() }, rec)); }, eid ? 'সংশোধিত হয়েছে' : 'আবেদন যোগ হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': রোল ' + roll + (eid ? ' সংশোধন' : ' আবেদন যোগ')); rsState.edit = ''; renderRs(); }
+  }
+  else if(t.id === 'rsAppCancel'){ rsState.edit = ''; renderRs(); }
+  else if(d.rsedit){ rsState.edit = d.rsedit; renderRs(); $('rsFRoll').scrollIntoView({ block:'center' }); }
+  else if(d.rsdel){ if(!await askConfirm({ title:'আবেদনটি মুছবেন?', icon:'🗑️', tone:'danger', confirmText:'মুছুন', message:'এটি ফেরত আনা যাবে না।' })) return; if(rsMut(o => { o.apps = o.apps.filter(x => x.id !== d.rsdel); }, 'মুছে ফেলা হয়েছে')) rsDrawList(); }
+  else if(t.id === 'rsCsv'){
+    const o = Store.rs(y), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = [['রোল', 'নাম', 'শ্রেণি', 'মোবাইল', 'বিষয়', 'ফি', 'মাধ্যম', 'ট্রানজেকশন আইডি', 'অবস্থা', 'তারিখ', 'মন্তব্য']].concat(o.apps.map(a => [a.roll, a.name, a.cls, a.phone, a.subjects, a.amount, a.method, a.trx, RS_ST[a.st] || a.st, String(a.created).slice(0, 10), a.note]));
+    const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type:'text/csv;charset=utf-8' }));
+    const l = document.createElement('a'); l.href = url; l.download = 'punoniriksha-' + y + '.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+});
+$('v-rescrutiny').addEventListener('change', e => {
+  const t = e.target;
+  if(t.id === 'rsYear'){ rsState.year = t.value; rsState.edit = ''; rsState.q = ''; rsState.st = ''; renderRs(); }
+  else if(t.id === 'rsFlt'){ rsState.st = t.value; rsDrawList(); }
+  else if(t.dataset.rsst){ if(rsMut(o => { const a = o.apps.find(x => x.id === t.dataset.rsst); if(!a) return false; a.st = t.value; }, 'অবস্থা বদলানো হয়েছে')) rsDrawList(); }
+});
+$('v-rescrutiny').addEventListener('input', e => { if(e.target.id === 'rsQ'){ rsState.q = e.target.value; rsDrawList(); } });
+
 let authed = false, fails = 0, lockUntil = 0;
 function setAuthed(v){
   authed = v;
@@ -4633,7 +4777,7 @@ function route(){
   if(tgt) tgt.scrollIntoView(); else window.scrollTo({top:0});
   if(admin && !authed) setTimeout(() => $('loginId').focus(), 50);
   if(admin && Cloud.on && !authed) Cloud.ensureAdmin();
-  if(!admin){ fitBanner(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); }
+  if(!admin){ fitBanner(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); renderPublicRs(); }
   else if(authed) refreshDashboard();
 }
 window.addEventListener('hashchange', route);
@@ -4690,7 +4834,7 @@ function gateMode(){
   $('loginBtn').textContent = su ? 'সেটআপ সম্পন্ন করুন' : 'লগিন করুন';
   if(Cloud.on && Cloud.why() === 'file') $('loginErr').textContent = 'এই ফাইলটি ফোনের ফাইল থেকে সরাসরি খুললে লগিন হবে না। সাইটটি হোস্টিং-এ (https লিংকে) তুলে সেই লিংক দিয়ে খুলুন।';
 }
-function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; if(location.hash === '#seatview') fillSeatView(); applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); fitBanner(); }
+function refreshPublic(){ $('pmSeat').hidden = !Store.seatPubLabels().length; if(location.hash === '#seatview') fillSeatView(); applySiteSettings(); renderPromo(); fillPublicYears(); renderPublicNotices(); renderPublicPapers(); renderPublicRs(); fitBanner(); }
 route();
 Cloud.start();
 </script>
