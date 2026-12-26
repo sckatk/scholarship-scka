@@ -2166,7 +2166,7 @@ function showTranscript(r, year, isSample){
     </div>
     <div class="t-copy">© All rights reserved 2018-${new Date().getFullYear()} || স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন</div>`;
 
-  if(sigUrl){ const im = $('tSignImg'); loadImgChain(im, sigUrl, () => {}, () => { im.hidden = false; }); }
+  const im = sigUrl && !noMark ? $('tSignImg') : null; if(im) loadImgChain(im, sigUrl, () => {}, () => { im.hidden = false; });
   document.body.classList.add('tmode');
   $('transcriptSection').hidden = false;
   if(transcriptSample){ document.body.classList.remove('cstage'); $('cheer').hidden = true; }
