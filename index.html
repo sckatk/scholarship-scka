@@ -1608,7 +1608,7 @@ const Cloud = (() => {
     p.textContent = s === 'sync' ? '⟳ সংরক্ষণ হচ্ছে…' : s === 'ok' ? '☁ সংরক্ষিত' : s === 'err' ? '⚠ সংরক্ষণ ব্যর্থ — আবার চেষ্টা' : '';
   }
   const rsDocs = (a, y) => { const o = [['A~' + a.id, JSON.stringify({ ...a, y })], ['T~' + a.id, JSON.stringify({ y, roll:a.roll, st:a.st, created:a.created || '', msg:a.result || '' })]]; if(a.trx) o.push(['X~' + enc(rsNormTrx(a.trx)), JSON.stringify({ id:a.id })]); return o; };
-  const colOf = id => id.startsWith('S~') ? 'seat' : id.startsWith('P~') ? 'seatpub' : id.startsWith('A~') ? 'rsapps' : id.startsWith('T~') ? 'rstrack' : id.startsWith('X~') ? 'rstrx' : id.startsWith('F~') ? 'resfull' : 'results';
+  const colOf = id => id.startsWith('S~') ? 'seat' : id.startsWith('P~') ? 'seatpub' : id.startsWith('A~') ? 'rsapps' : id.startsWith('T~') ? 'rstrack' : id.startsWith('X~') ? 'rstrx' : id.startsWith('F~') ? 'seat' : 'results';
   function derive(db){
     const years = db.years || [], pubYears = years.filter(y => y.published);
     const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {}, rescrutiny:Object.fromEntries(Object.entries(db.rescrutiny || {}).map(([y, o]) => [y, { ...o, apps:undefined }])) });
@@ -1626,7 +1626,7 @@ const Cloud = (() => {
     for(const y in db.results) for(const k in db.results[y]){
       const rec = db.results[y][k], id = rid(y, k), cut = rsTalent(rec);
       res.set(id, JSON.stringify({ y, k, rec:cut ? { ...rec, subjects:[], total:'', gpa:'', hidden:true } : rec }));   // প্রতিভাধরের নম্বর পাবলিক ডকুমেন্টে যায় না
-      if(cut && !rec.hidden) res.set('F~' + id, JSON.stringify({ y, k, rec }));                                          // পূর্ণ তথ্য শুধু এডমিন-কালেকশনে
+      if(cut && !rec.hidden) res.set('F~' + id, JSON.stringify({ f:1, y, k, rec }));                                          // পূর্ণ তথ্য শুধু এডমিন-কালেকশনে
     }
     for(const y in (db.seat || {})) for(const k in db.seat[y]) res.set('S~' + enc(y) + '-' + enc(k), JSON.stringify({ y, k, rec:db.seat[y][k] }));
     (db.seatYears || []).filter(y => y.published).forEach(sy => { for(const k in ((db.seat || {})[sy.label] || {})) res.set('P~' + enc(sy.label) + '-' + enc(k), JSON.stringify({ y:sy.label, k, rec:seatPubRec(db, sy.label, k) })); });
@@ -1643,13 +1643,26 @@ const Cloud = (() => {
         const d = derive(Store.raw()), ops = [];
         d.res.forEach((s, id) => { if(last.res.get(id) !== s) ops.push(['set', id, s]); });
         last.res.forEach((s, id) => { if(!d.res.has(id)) ops.push(['del', id]); });
-        for(let i = 0; i < ops.length; i += 400){
+        // প্রতিভাধরের পূর্ণ নম্বর (F~) আগে আলাদা সংরক্ষণ হয়; ব্যর্থ হলে সংশ্লিষ্ট ফলাফল ডকুমেন্টে হাত দেওয়া হয় না (নম্বর হারানো ও অন্য ফলাফল আটকানো দুটোই ঠেকাতে)
+        const fulls = ops.filter(o => o[1].startsWith('F~')), mains = ops.filter(o => !o[1].startsWith('F~')); let bad = null; const badIds = new Set();
+        for(let i = 0; i < fulls.length; i += 400){
+          const part = fulls.slice(i, i + 400);
+          try{ const b = fs.batch(); part.forEach(o => { const ref = fs.collection('seat').doc('F_' + o[1].slice(2)); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); }); await b.commit(); }
+          catch(e){ bad = e; part.forEach(o => badIds.add(o[1].slice(2))); }
+        }
+        const okOps = mains.filter(o => !(o[0] === 'set' && badIds.has(o[1])));
+        for(let i = 0; i < okOps.length; i += 400){
           const b = fs.batch();
-          ops.slice(i, i + 400).forEach(o => { const col = colOf(o[1]), ref = col === 'results' ? fs.collection('results').doc(o[1]) : fs.collection(col).doc(o[1].slice(2)); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
+          okOps.slice(i, i + 400).forEach(o => { const col = colOf(o[1]), ref = col === 'results' ? fs.collection('results').doc(o[1]) : fs.collection(col).doc(o[1].slice(2)); if(o[0] === 'set') b.set(ref, JSON.parse(o[2])); else b.delete(ref); });
           await b.commit();
         }
         if(last.adm !== d.adm) await fs.doc('meta/admin').set(JSON.parse(d.adm));
         if(last.pub !== d.pub) await fs.doc('meta/public').set(JSON.parse(d.pub));
+        if(bad){
+          const d2 = { adm:d.adm, pub:d.pub, res:new Map(d.res) };
+          badIds.forEach(id => [id, 'F~' + id].forEach(k => { if(last.res.has(k)) d2.res.set(k, last.res.get(k)); else d2.res.delete(k); }));
+          last = d2; toast('প্রতিভাধরের পূর্ণ নম্বর সংরক্ষণ করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন', 'err'); throw bad;
+        }
         last = d;
       }while(again);
       dirty = false; setPill('ok');
@@ -1666,9 +1679,8 @@ const Cloud = (() => {
       data = a.data(); data.results = {}; (data.years || []).forEach(y => { data.results[y.label] = {}; });
       const q = await fs.collection('results').get();
       q.forEach(d => { const v = d.data(); (data.results[v.y] = data.results[v.y] || {})[v.k] = v.rec; if(rsTalent(v.rec) && !v.rec.hidden) talentFix.push([v.y, v.k]); });
-      try{ const qf = await fs.collection('resfull').get(); qf.forEach(d => { const v = d.data(); if(v.rec && data.results[v.y]) data.results[v.y][v.k] = v.rec; }); }catch(e){ console.warn('resfull read', e); }
       data.seat = {}; (data.seatYears || []).forEach(y => { data.seat[y.label] = {}; });
-      try{ const q2 = await fs.collection('seat').get(); q2.forEach(d => { const v = d.data(); (data.seat[v.y] = data.seat[v.y] || {})[v.k] = v.rec; }); }catch(e){ console.warn('seat read', e); }
+      try{ const q2 = await fs.collection('seat').get(); q2.forEach(d => { const v = d.data(); if(v.f){ if(v.rec && data.results[v.y]) data.results[v.y][v.k] = v.rec; return; } (data.seat[v.y] = data.seat[v.y] || {})[v.k] = v.rec; }); }catch(e){ console.warn('seat read', e); }
       try{ const q3 = await fs.collection('rsapps').get(); q3.forEach(d => { const x = d.data(), y = x.y; if(!y || !x.id) return; const rs = (data.rescrutiny = data.rescrutiny || {}); const o = (rs[y] = rs[y] || { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }); o.apps = (o.apps || []).filter(z => z.id !== x.id); o.apps.push(x); rsDocIds.add(x.id); }); }catch(e){ console.warn('rsapps read', e); }
     } else {
       fresh = true; data = { years:[], results:{}, log:[] };
