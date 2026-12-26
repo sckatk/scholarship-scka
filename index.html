@@ -994,6 +994,7 @@ body.page-rs .back-home{display:flex}
 .rs-closed{background:#fff7e6;border-color:#f0d9a0;color:#7a4a00;text-align:center;line-height:1.7}
 .rs-sum{background:#f2faf6;border-radius:12px;padding:8px 12px;font-size:.9rem;line-height:1.7;margin-bottom:6px}
 .rs-id{font-size:1.6rem;font-weight:800;letter-spacing:1px;color:var(--emerald-800);text-align:center;padding:12px;border:2px dashed var(--emerald-500);border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.rs-res{background:#fff;border:1.5px solid var(--emerald-500);border-radius:12px;padding:10px 12px;margin-top:10px;white-space:pre-line}
 .rs-trk{background:#f2faf6;border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.8}
 .sv-form{display:grid;gap:10px;grid-template-columns:1fr;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(3,79,66,.5)}
 .sv-form select,.sv-form input{height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:1.05rem;background:#fff;color:var(--ink);width:100%}
@@ -1606,8 +1607,8 @@ const Cloud = (() => {
     p.dataset.s = s; p.hidden = !s;
     p.textContent = s === 'sync' ? '⟳ সংরক্ষণ হচ্ছে…' : s === 'ok' ? '☁ সংরক্ষিত' : s === 'err' ? '⚠ সংরক্ষণ ব্যর্থ — আবার চেষ্টা' : '';
   }
-  const rsDocs = (a, y) => { const o = [['A~' + a.id, JSON.stringify({ ...a, y })], ['T~' + a.id, JSON.stringify({ y, roll:a.roll, st:a.st, created:a.created || '' })]]; if(a.trx) o.push(['X~' + enc(rsNormTrx(a.trx)), JSON.stringify({ id:a.id })]); return o; };
-  const colOf = id => id.startsWith('S~') ? 'seat' : id.startsWith('P~') ? 'seatpub' : id.startsWith('A~') ? 'rsapps' : id.startsWith('T~') ? 'rstrack' : id.startsWith('X~') ? 'rstrx' : 'results';
+  const rsDocs = (a, y) => { const o = [['A~' + a.id, JSON.stringify({ ...a, y })], ['T~' + a.id, JSON.stringify({ y, roll:a.roll, st:a.st, created:a.created || '', msg:a.result || '' })]]; if(a.trx) o.push(['X~' + enc(rsNormTrx(a.trx)), JSON.stringify({ id:a.id })]); return o; };
+  const colOf = id => id.startsWith('S~') ? 'seat' : id.startsWith('P~') ? 'seatpub' : id.startsWith('A~') ? 'rsapps' : id.startsWith('T~') ? 'rstrack' : id.startsWith('X~') ? 'rstrx' : id.startsWith('F~') ? 'resfull' : 'results';
   function derive(db){
     const years = db.years || [], pubYears = years.filter(y => y.published);
     const adm = JSON.stringify({ years, settings:db.settings || {}, notices:db.notices || [], papers:db.papers || [], grading:db.grading || null, log:db.log || [], seatYears:db.seatYears || [], seatCenters:db.seatCenters || {}, seatPlans:db.seatPlans || {}, rescrutiny:Object.fromEntries(Object.entries(db.rescrutiny || {}).map(([y, o]) => [y, { ...o, apps:undefined }])) });
@@ -1622,7 +1623,11 @@ const Cloud = (() => {
       papers: (db.papers || []).filter(p => p.published !== false).map(p => ({ id:p.id, year:p.year, title:p.title, kind:p.kind, link:p.link || '', url:p.url || '', fileName:p.fileName || '', size:p.size || 0, published:true, created:p.created || '' }))
     });
     const res = new Map();
-    for(const y in db.results) for(const k in db.results[y]) res.set(rid(y, k), JSON.stringify({ y, k, rec:db.results[y][k] }));
+    for(const y in db.results) for(const k in db.results[y]){
+      const rec = db.results[y][k], id = rid(y, k), cut = rsTalent(rec);
+      res.set(id, JSON.stringify({ y, k, rec:cut ? { ...rec, subjects:[], total:'', gpa:'', hidden:true } : rec }));   // প্রতিভাধরের নম্বর পাবলিক ডকুমেন্টে যায় না
+      if(cut && !rec.hidden) res.set('F~' + id, JSON.stringify({ y, k, rec }));                                          // পূর্ণ তথ্য শুধু এডমিন-কালেকশনে
+    }
     for(const y in (db.seat || {})) for(const k in db.seat[y]) res.set('S~' + enc(y) + '-' + enc(k), JSON.stringify({ y, k, rec:db.seat[y][k] }));
     (db.seatYears || []).filter(y => y.published).forEach(sy => { for(const k in ((db.seat || {})[sy.label] || {})) res.set('P~' + enc(sy.label) + '-' + enc(k), JSON.stringify({ y:sy.label, k, rec:seatPubRec(db, sy.label, k) })); });
     Object.entries(db.rescrutiny || {}).forEach(([y, o]) => (o.apps || []).forEach(a => { if(a && a.id) rsDocs(a, y).forEach(([k, s]) => res.set(k, s)); }));
@@ -1656,11 +1661,12 @@ const Cloud = (() => {
   const legacy = () => { try{ const d = JSON.parse(localStorage.getItem(LKEY) || 'null'); return d && Array.isArray(d.years) ? d : null; }catch(e){ return null; } };
   async function loadAdmin(){
     const a = await fs.doc('meta/admin').get();
-    let data, fresh = false; const rsDocIds = new Set();
+    let data, fresh = false; const rsDocIds = new Set(), talentFix = [];
     if(a.exists){
       data = a.data(); data.results = {}; (data.years || []).forEach(y => { data.results[y.label] = {}; });
       const q = await fs.collection('results').get();
-      q.forEach(d => { const v = d.data(); (data.results[v.y] = data.results[v.y] || {})[v.k] = v.rec; });
+      q.forEach(d => { const v = d.data(); (data.results[v.y] = data.results[v.y] || {})[v.k] = v.rec; if(rsTalent(v.rec) && !v.rec.hidden) talentFix.push([v.y, v.k]); });
+      try{ const qf = await fs.collection('resfull').get(); qf.forEach(d => { const v = d.data(); if(v.rec && data.results[v.y]) data.results[v.y][v.k] = v.rec; }); }catch(e){ console.warn('resfull read', e); }
       data.seat = {}; (data.seatYears || []).forEach(y => { data.seat[y.label] = {}; });
       try{ const q2 = await fs.collection('seat').get(); q2.forEach(d => { const v = d.data(); (data.seat[v.y] = data.seat[v.y] || {})[v.k] = v.rec; }); }catch(e){ console.warn('seat read', e); }
       try{ const q3 = await fs.collection('rsapps').get(); q3.forEach(d => { const x = d.data(), y = x.y; if(!y || !x.id) return; const rs = (data.rescrutiny = data.rescrutiny || {}); const o = (rs[y] = rs[y] || { open:false, fee:'', deadline:'', note:'', methods:[], apps:[] }); o.apps = (o.apps || []).filter(z => z.id !== x.id); o.apps.push(x); rsDocIds.add(x.id); }); }catch(e){ console.warn('rsapps read', e); }
@@ -1671,6 +1677,7 @@ const Cloud = (() => {
     }
     Store.useAdminDb(data);
     last = fresh ? { adm:'', pub:'', res:new Map() } : derive(Store.raw());
+    if(!fresh && talentFix.length){ talentFix.forEach(([y, k]) => { const id = rid(y, k); last.res.delete(id); last.res.delete('F~' + id); }); queue(); }
     if(fresh) queue();
     else { let nq = false; Object.entries(data.rescrutiny || {}).forEach(([y, o]) => (o.apps || []).forEach(x => { if(x && x.id && !rsDocIds.has(x.id)){ rsDocs(x, y).forEach(([k]) => last.res.delete(k)); nq = true; } })); if(nq) queue(); }
   }
@@ -2108,6 +2115,8 @@ let transcriptSample = false;
 
 function showTranscript(r, year, isSample){
   transcriptSample = !!isSample;
+  const noMark = !isSample && String((r && r.result) || '').trim() === 'প্রতিভাধর';   // প্রতিভাধর বৃত্তিপ্রাপ্তের মার্কশিট দেখানো হয় না
+  if(noMark) r = Object.assign({}, r, { subjects:[], total:'', gpa:'' });
   const examTitle = TRANSCRIPT_CFG.examName + '-' + toBn(year);        // পরীক্ষার নাম + সাল (অটো)
   const printDate = new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
 
@@ -2129,7 +2138,7 @@ function showTranscript(r, year, isSample){
 
   const t = $('transcript');
   t.classList.toggle('is-sample', transcriptSample);
-  t.innerHTML = `
+  t.innerHTML = noMark ? '' : `
     ${transcriptSample ? '<div class="t-sample no-print">নমুনা প্রিভিউ — এটি প্রকৃত ফলাফল নয়</div>' : ''}
     <h2 class="t-exam" id="tExam">${esc(examTitle)}</h2>
     <h3 class="t-title">শিক্ষার্থীর তথ্য</h3>
@@ -2153,7 +2162,7 @@ function showTranscript(r, year, isSample){
   window.scrollTo({top:0});
 }
 document.addEventListener('click', e => {
-  if(e.target.closest('#btnShowMark')){ document.body.classList.remove('cstage'); $('cheer').hidden = true; window.scrollTo({ top:0 }); }
+  if(e.target.closest('#btnShowMark')){ if(String((cheerCtx || {}).result || '').trim() === 'প্রতিভাধর') return; document.body.classList.remove('cstage'); $('cheer').hidden = true; window.scrollTo({ top:0 }); }
   else if(e.target.closest('#btnCheerBack')) $('btnBackSearch').click();
 });
 /* ---------- শেয়ার কার্ড (ছবি হিসেবে ডাউনলোড/শেয়ার) ---------- */
@@ -2282,7 +2291,7 @@ function showCheer(r){
   box.className = 'cheer ' + v.cls; box.hidden = false;
   const ph = String(r.photo || '').trim();
   box.innerHTML = '<div class="cb"><img class="cph" alt="" hidden><span class="cmed" aria-hidden="true">' + v.ic + '</span></div><div class="cx"><h3>' + v.t + '</h3>' + (res ? '<div class="cres">ফলাফল: <b>' + esc(res) + '</b>' + '</div>' : '') + '<p>' + v.p + '</p>'
-    + '<button type="button" class="cgo" id="btnShowMark">মার্কশিট দেখুন <span aria-hidden="true">→</span></button><div class="csr"><button type="button" class="csh" id="btnCardShare">📤 কার্ড শেয়ার করুন</button><button type="button" class="csh" id="btnCardDl">⬇️ কার্ড ডাউনলোড</button></div><button type="button" class="cback" id="btnCheerBack">← পুনরায় অনুসন্ধান</button></div>';
+    + (res === 'প্রতিভাধর' ? '' : '<button type="button" class="cgo" id="btnShowMark">মার্কশিট দেখুন <span aria-hidden="true">→</span></button>') + '<div class="csr"><button type="button" class="csh" id="btnCardShare">📤 কার্ড শেয়ার করুন</button><button type="button" class="csh" id="btnCardDl">⬇️ কার্ড ডাউনলোড</button></div><button type="button" class="cback" id="btnCheerBack">← পুনরায় অনুসন্ধান</button></div>';
   if(ph){ const im = box.querySelector('.cph'); loadImgChain(im, ph, () => {}, () => { im.hidden = false; box.querySelector('.cb').classList.add('hasph'); }); }
 }
 function hideTranscript(){
@@ -4702,6 +4711,7 @@ function renderRs(){
           <label>পেমেন্টের নম্বর<input class="a-in" id="rsFPayPhone" inputmode="tel" value="${esc(a.payPhone || '')}"></label>
           <label class="w">যে বিষয়ের খাতা<input class="a-in" id="rsFSub" value="${esc(a.subjects || '')}" placeholder="যেমন: বাংলা, গণিত"></label>
           <label class="w">আবেদনের কারণ<input class="a-in" id="rsFReason" value="${esc(a.reason || '')}"></label>
+          <label class="w">💬 ফলাফল মন্তব্য (শিক্ষার্থী ট্র্যাকিংয়ে দেখবে)<textarea class="a-in" id="rsFResult" rows="3" placeholder="যেমন: পুনঃনিরীক্ষণে বাংলায় ৫ নম্বর বেড়েছে / ফলাফল অপরিবর্তিত আছে">${esc(a.result || '')}</textarea></label>
           <label>ফি (টাকা)<input class="a-in" id="rsFAmt" inputmode="numeric" value="${esc(a.amount || '')}"></label>
           <label>পেমেন্ট মাধ্যম<select class="a-in" id="rsFMeth"><option value="">— বাছুন —</option>${meths.map(m => `<option${m === a.method ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
           <label>ট্রানজেকশন আইডি<input class="a-in" id="rsFTrx" value="${esc(a.trx || '')}"></label>
@@ -4720,7 +4730,7 @@ function rsDrawList(){
   const rows = o.apps.filter(a => (!rsState.st || a.st === rsState.st) && (!q || nk([a.id, a.roll, a.name, a.trx, a.phone].join(' ')).includes(q))).sort((x, y) => String(y.created).localeCompare(String(x.created)));
   box.innerHTML = `<div class="se-stats"><div><b>${toBn(o.apps.length)}</b><span>মোট আবেদন</span></div><div><b>${toBn(cnt.pending)}</b><span>অপেক্ষমাণ</span></div><div><b>${toBn(cnt.done + cnt.paid)}</b><span>যাচাইকৃত/সম্পন্ন</span></div><div><b>৳${toBn(sum.got)}</b><span>প্রাপ্ত ফি</span></div></div>` +
     (rows.map(a => `<div class="rs-ap st-${a.st}"><div><b>রোল ${esc(toBn(a.roll))}</b> • ${esc(a.name || 'নাম নেই')}${a.cls ? ' (' + esc(a.cls) + ')' : ''} <small style="color:#888">${esc(a.id)}</small></div>
-      <div class="m">${a.inst ? 'প্রতিষ্ঠান: ' + esc(a.inst) + '<br>' : ''}${a.guardian ? 'অভিভাবক: ' + esc(a.guardian) + '<br>' : ''}${a.reason ? 'কারণ: ' + esc(a.reason) + '<br>' : ''}${a.subjects ? 'বিষয়: ' + esc(a.subjects) + '<br>' : ''}ফি: ৳${esc(toBn(a.amount || 0))}${a.method ? ' • ' + esc(a.method) : ''}${a.trx ? ' • ট্রানজেকশন: ' + esc(a.trx) : ''}${a.payPhone ? ' • পেমেন্ট নম্বর: ' + esc(toBn(a.payPhone)) : ''}${a.phone ? '<br>মোবাইল: ' + esc(toBn(a.phone)) : ''}${a.note ? '<br>মন্তব্য: ' + esc(a.note) : ''}<br>তারিখ: ${esc(toBn(new Date(a.created).toLocaleDateString('en-GB')))}</div>
+      <div class="m">${a.inst ? 'প্রতিষ্ঠান: ' + esc(a.inst) + '<br>' : ''}${a.guardian ? 'অভিভাবক: ' + esc(a.guardian) + '<br>' : ''}${a.reason ? 'কারণ: ' + esc(a.reason) + '<br>' : ''}${a.result ? '<b>💬 ফলাফল মন্তব্য:</b> ' + esc(a.result) + '<br>' : ''}${a.subjects ? 'বিষয়: ' + esc(a.subjects) + '<br>' : ''}ফি: ৳${esc(toBn(a.amount || 0))}${a.method ? ' • ' + esc(a.method) : ''}${a.trx ? ' • ট্রানজেকশন: ' + esc(a.trx) : ''}${a.payPhone ? ' • পেমেন্ট নম্বর: ' + esc(toBn(a.payPhone)) : ''}${a.phone ? '<br>মোবাইল: ' + esc(toBn(a.phone)) : ''}${a.note ? '<br>মন্তব্য: ' + esc(a.note) : ''}<br>তারিখ: ${esc(toBn(new Date(a.created).toLocaleDateString('en-GB')))}</div>
       <div class="b"><select class="a-in" data-rsst="${a.id}" style="max-width:190px">${Object.entries(RS_ST).map(([k, v]) => `<option value="${k}"${k === a.st ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" class="a-btn sm" data-rsedit="${a.id}">✏️ সম্পাদনা</button><button type="button" class="a-btn danger sm" data-rsdel="${a.id}">🗑️</button></div></div>`).join('') || '<p class="hint">কোনো আবেদন পাওয়া যায়নি।</p>');
 }
 function rsMut(fn, okMsg){
@@ -4745,7 +4755,7 @@ $('v-rescrutiny').addEventListener('click', async e => {
   else if(t.id === 'rsAppSave'){
     const roll = $('rsFRoll').value.trim(); if(!roll) return toast('রোল নম্বর দিন', 'err');
     let name = $('rsFName').value.trim(); if(!name){ const f = Store.records(y).find(x => String(x.r.roll) === roll); if(f) name = f.r.name || ''; }
-    const rec = { roll, name, cls:$('rsFCls').value.trim(), phone:$('rsFPhone').value.trim(), inst:$('rsFInst').value.trim(), guardian:$('rsFGuard').value.trim(), payPhone:$('rsFPayPhone').value.trim(), reason:$('rsFReason').value.trim(), subjects:$('rsFSub').value.trim(), amount:$('rsFAmt').value.trim(), method:$('rsFMeth').value, trx:$('rsFTrx').value.trim(), st:$('rsFSt').value, note:$('rsFNoteA').value.trim() };
+    const rec = { roll, name, cls:$('rsFCls').value.trim(), phone:$('rsFPhone').value.trim(), inst:$('rsFInst').value.trim(), guardian:$('rsFGuard').value.trim(), payPhone:$('rsFPayPhone').value.trim(), reason:$('rsFReason').value.trim(), result:$('rsFResult').value.trim(), subjects:$('rsFSub').value.trim(), amount:$('rsFAmt').value.trim(), method:$('rsFMeth').value, trx:$('rsFTrx').value.trim(), st:$('rsFSt').value, note:$('rsFNoteA').value.trim() };
     const eid = rsState.edit;
     if(rsMut(o => { if(eid){ const a = o.apps.find(x => x.id === eid); if(!a) return false; Object.assign(a, rec); } else o.apps.push(Object.assign({ id:rsAppId(y), created:new Date().toISOString() }, rec)); }, eid ? 'সংশোধিত হয়েছে' : 'আবেদন যোগ হয়েছে')){ Store.log('পুনঃনিরীক্ষণ ' + y + ': রোল ' + roll + (eid ? ' সংশোধন' : ' আবেদন যোগ')); rsState.edit = ''; renderRs(); }
   }
@@ -4755,7 +4765,7 @@ $('v-rescrutiny').addEventListener('click', async e => {
   else if(t.id === 'rsPull'){ await rsPull(true); }
   else if(t.id === 'rsCsv'){
     const o = Store.rs(y), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const rows = [['Application ID', 'রোল', 'নাম', 'শ্রেণি', 'প্রতিষ্ঠান', 'অভিভাবক', 'মোবাইল', 'আবেদনের কারণ', 'বিষয়', 'ফি', 'মাধ্যম', 'পেমেন্ট নম্বর', 'ট্রানজেকশন আইডি', 'অবস্থা', 'তারিখ', 'মন্তব্য']].concat(o.apps.map(a => [a.id, a.roll, a.name, a.cls, a.inst, a.guardian, a.phone, a.reason, a.subjects, a.amount, a.method, a.payPhone, a.trx, RS_ST[a.st] || a.st, String(a.created).slice(0, 10), a.note]));
+    const rows = [['Application ID', 'রোল', 'নাম', 'শ্রেণি', 'প্রতিষ্ঠান', 'অভিভাবক', 'মোবাইল', 'আবেদনের কারণ', 'বিষয়', 'ফি', 'মাধ্যম', 'পেমেন্ট নম্বর', 'ট্রানজেকশন আইডি', 'অবস্থা', 'ফলাফল মন্তব্য', 'তারিখ', 'মন্তব্য']].concat(o.apps.map(a => [a.id, a.roll, a.name, a.cls, a.inst, a.guardian, a.phone, a.reason, a.subjects, a.amount, a.method, a.payPhone, a.trx, RS_ST[a.st] || a.st, a.result, String(a.created).slice(0, 10), a.note]));
     const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type:'text/csv;charset=utf-8' }));
     const l = document.createElement('a'); l.href = url; l.download = 'punoniriksha-' + y + '.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
@@ -4764,7 +4774,10 @@ $('v-rescrutiny').addEventListener('change', e => {
   const t = e.target;
   if(t.id === 'rsYear'){ rsState.year = t.value; rsState.edit = ''; rsState.q = ''; rsState.st = ''; renderRs(); }
   else if(t.id === 'rsFlt'){ rsState.st = t.value; rsDrawList(); }
-  else if(t.dataset.rsst){ if(rsMut(o => { const a = o.apps.find(x => x.id === t.dataset.rsst); if(!a) return false; a.st = t.value; }, 'অবস্থা বদলানো হয়েছে')) rsDrawList(); }
+  else if(t.dataset.rsst){ if(rsMut(o => { const a = o.apps.find(x => x.id === t.dataset.rsst); if(!a) return false; a.st = t.value; }, 'অবস্থা বদলানো হয়েছে')){
+      const a2 = Store.rs(rsState.year).apps.find(x => x.id === t.dataset.rsst);
+      if((t.value === 'done' || t.value === 'rejected') && a2 && !a2.result){ rsState.edit = a2.id; renderRs(); toast('এখন ফলাফল মন্তব্য লিখে সংরক্ষণ করুন'); const f = $('rsFResult'); if(f){ f.scrollIntoView({ block:'center' }); f.focus(); } }
+      else rsDrawList(); } }
 });
 $('v-rescrutiny').addEventListener('input', e => { if(e.target.id === 'rsQ'){ rsState.q = e.target.value; rsDrawList(); } });
 
@@ -4815,7 +4828,8 @@ function renderRsPage(){
   if(h === '#rsform'){
     if(rsDone){
       host.innerHTML = head('আবেদন জমা হয়েছে ✅', 'নিচের Application ID সংরক্ষণ করুন') + `<div class="rs-box"><p style="text-align:center">আপনার Application ID</p><div class="rs-id">${esc(rsDone.id)}</div>
-        <button type="button" class="rs-go" data-rscopy="${esc(rsDone.id)}">📋 ID কপি করুন</button>
+        <button type="button" class="rs-go" data-rsdl="${esc(rsDone.id)}">⬇️ আবেদন ফরম ডাউনলোড করুন</button>
+        <button type="button" class="rs-go" data-rscopy="${esc(rsDone.id)}" style="margin-top:10px;background:#fff;color:var(--emerald-800);border:2px solid var(--emerald-500)">📋 ID কপি করুন</button>
         <div class="rs-sum" style="margin-top:14px">রোল: <b>${esc(toBn(rsDone.roll))}</b> • সাল: ${esc(rsDone.y)}<br>অবস্থা দেখতে Application ID ও রোল নম্বর লাগবে। স্ক্রিনশট রেখে দিন।</div>
         <a class="rs-go" href="#rs" style="display:block;margin-top:12px;background:#fff;color:var(--emerald-800);border:2px solid var(--emerald-500)">🔎 আবেদনের অবস্থা দেখুন</a></div>`;
       return;
@@ -4838,6 +4852,7 @@ async function rsPublicClick(e){
   const t = e.target.closest('button'); if(!t) return;
   const err = (m, id) => { const x = $(id || 'rsErr'); if(x) x.textContent = m; };
   if(t.dataset.rscopy !== undefined){ try{ await navigator.clipboard.writeText(t.dataset.rscopy); const o = t.textContent; t.textContent = '✔ কপি হয়েছে'; setTimeout(() => { t.textContent = o; }, 1500); }catch(x){ err('কপি করা যায়নি, নিজে লিখে নিন।'); } e.preventDefault(); return; }
+  if(t.dataset.rsdl !== undefined){ const id = t.dataset.rsdl, a = rsDone && rsDone.id === id ? rsDone : rsLocalGet(id); if(!a) return err('এই ডিভাইসে ফরমের কপি পাওয়া যায়নি।', 'rsTErr'); t.disabled = true; try{ await rsFormDownload(a); }catch(x){ console.error(x); err('ফরম তৈরি করা যায়নি, আবার চেষ্টা করুন।', 'rsTErr'); err('ফরম তৈরি করা যায়নি, আবার চেষ্টা করুন।'); } t.disabled = false; return; }
   const open = Store.rsOpen(), cur = open.find(o => o.year === rsFlow.y);
   if(t.id === 'rsPayNext'){
     if(!cur) return; err('');
@@ -4864,7 +4879,7 @@ async function rsPublicClick(e){
     if(f.reason.length < 5) return err('আবেদনের কারণ লিখুন।');
     const app = Object.assign({ id:rsAppId(cur.year), y:cur.year, roll, phone, method:rsFlow.method, payPhone:rsFlow.payPhone, amount:rsFlow.amount, trx:rsFlow.trx, st:'pending', created:new Date().toISOString() }, f);
     t.disabled = true; t.textContent = 'জমা হচ্ছে…';
-    try{ await Cloud.rsSubmit(app); rsDone = app; Object.assign(rsFlow, { method:'', payPhone:'', amount:'', trx:'' }); renderRsPage(); window.scrollTo({ top:0 }); }
+    try{ await Cloud.rsSubmit(app); rsDone = app; rsLocalSave(app); Object.assign(rsFlow, { method:'', payPhone:'', amount:'', trx:'' }); renderRsPage(); window.scrollTo({ top:0 }); }
     catch(x){ console.error(x); t.disabled = false; t.textContent = '✅ আবেদন জমা দিন'; err(x && x.code === 'app/timeout' ? 'ইন্টারনেট ধীর। একটু পরে আবার চেষ্টা করুন।' : 'জমা দেওয়া যায়নি। Transaction ID আগে ব্যবহৃত হয়ে থাকতে পারে বা আবেদন বন্ধ হয়ে গেছে।'); }
   }
   else if(t.id === 'rsTrack'){
@@ -4873,7 +4888,7 @@ async function rsPublicClick(e){
     t.disabled = true; t.textContent = 'খোঁজা হচ্ছে…';
     try{ const r = await Cloud.rsTrack(id);
       if(!r || rsEn(r.roll) !== roll) err('এই Application ID ও রোল নম্বরের কোনো আবেদন পাওয়া যায়নি।', 'rsTErr');
-      else out.innerHTML = `<div class="rs-trk"><b>${esc(RS_PUB_ST[r.st] || r.st)}</b><br>Application ID: ${esc(id)}<br>রোল: ${esc(toBn(r.roll))} • সাল: ${esc(r.y)}${r.created ? '<br>জমার তারিখ: ' + esc(toBn(new Date(r.created).toLocaleDateString('en-GB'))) : ''}</div>`; }
+      else out.innerHTML = `<div class="rs-trk"><b>${esc(RS_PUB_ST[r.st] || r.st)}</b><br>Application ID: ${esc(id)}<br>রোল: ${esc(toBn(r.roll))} • সাল: ${esc(r.y)}${r.created ? '<br>জমার তারিখ: ' + esc(toBn(new Date(r.created).toLocaleDateString('en-GB'))) : ''}${r.msg ? `<div class="rs-res"><b>💬 ফলাফল মন্তব্য</b><br>${esc(r.msg)}</div>` : ''}${rsLocalGet(id) ? `<button type="button" class="rs-go" data-rsdl="${esc(id)}" style="margin-top:12px">⬇️ আবেদন ফরম ডাউনলোড</button>` : ''}</div>`; }
     catch(x){ console.error(x); err('সার্ভারে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।', 'rsTErr'); }
     t.disabled = false; t.textContent = 'অবস্থা দেখুন';
   }
@@ -4889,6 +4904,48 @@ async function rsPull(manual){
   catch(e){ console.warn(e); if(manual) toast('আবেদন আনা যায়নি — Firestore rules দেখুন', 'err'); }
 }
 
+
+/* আবেদন ফরম (ছবি হিসেবে ডাউনলোড) */
+const RS_LS = 'scka_rs_apps';
+function rsLocalGet(id){ try{ return (JSON.parse(localStorage.getItem(RS_LS) || '{}') || {})[id] || null; }catch(e){ return null; } }
+function rsLocalSave(a){ try{ const m = JSON.parse(localStorage.getItem(RS_LS) || '{}') || {}; m[a.id] = a; localStorage.setItem(RS_LS, JSON.stringify(m)); }catch(e){} }
+async function buildRsForm(a){
+  const W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const BODY = "'Hind Siliguri','Noto Sans Bengali',sans-serif", HEAD = "'Noto Serif Bengali','Hind Siliguri',serif";
+  try{ await Promise.all([document.fonts.load("700 40px 'Hind Siliguri'", 'আবেদন'), document.fonts.load("800 40px 'Noto Serif Bengali'", 'আবেদন'), document.fonts.load("500 30px 'Hind Siliguri'", 'আবেদন')]); }catch(e){}
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#034f42'); g.addColorStop(1, '#0b8f6f'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 250);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  cardFit(ctx, 'স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন', 1060, 58, 36, s => '800 ' + s + 'px ' + HEAD); ctx.fillText('স্বপ্নছায়া ছাত্র কল্যাণ এসোসিয়েশন', W / 2, 98);
+  cardFit(ctx, siteCfg().examName || '', 1060, 34, 22, s => '600 ' + s + 'px ' + BODY); ctx.fillText(siteCfg().examName || '', W / 2, 152);
+  ctx.fillStyle = '#f6e3a1'; ctx.font = '700 40px ' + BODY; ctx.fillText('খাতা পুনঃনিরীক্ষণ আবেদন ফরম — ' + a.y, W / 2, 214);
+  let y = 300;
+  ctx.setLineDash([12, 8]); ctx.strokeStyle = '#12a07f'; ctx.lineWidth = 3; ctx.strokeRect(90, y - 40, W - 180, 120); ctx.setLineDash([]);
+  ctx.fillStyle = '#555'; ctx.font = '500 28px ' + BODY; ctx.fillText('Application ID', W / 2, y); ctx.fillStyle = '#034f42'; ctx.font = '800 54px ' + BODY; ctx.fillText(a.id, W / 2, y + 62);
+  y += 130; ctx.textAlign = 'left';
+  const LX = 90, LW = 360, VX = LX + LW, VW = W - 90 - VX;
+  const section = t => { ctx.fillStyle = '#034f42'; ctx.font = '800 34px ' + HEAD; ctx.fillText(t, LX, y + 40); y += 62; };
+  const row = (label, value) => {
+    ctx.font = '500 32px ' + BODY; const lines = cardWrap(ctx, String(value || '—'), VW - 40).slice(0, 7), h = Math.max(68, lines.length * 46 + 24);
+    ctx.fillStyle = '#f2faf6'; ctx.fillRect(LX, y, LW, h); ctx.strokeStyle = '#cfe5db'; ctx.lineWidth = 2; ctx.strokeRect(LX, y, LW, h); ctx.strokeRect(VX, y, VW, h);
+    ctx.fillStyle = '#555'; ctx.font = '600 30px ' + BODY; ctx.fillText(label, LX + 20, y + 46);
+    ctx.fillStyle = '#111'; ctx.font = '500 32px ' + BODY; lines.forEach((ln, i) => ctx.fillText(ln, VX + 20, y + 46 + i * 46)); y += h;
+  };
+  section('শিক্ষার্থীর তথ্য');
+  row('শিক্ষার্থীর নাম', a.name); row('রোল নম্বর', toBn(a.roll)); row('শ্রেণি', a.cls); row('প্রতিষ্ঠান', a.inst); row('অভিভাবকের নাম', a.guardian); row('মোবাইল নম্বর', toBn(a.phone)); row('আবেদনের কারণ', a.reason);
+  y += 24; section('পেমেন্টের তথ্য');
+  row('পেমেন্ট মাধ্যম', a.method); row('পেমেন্টের নম্বর', toBn(a.payPhone)); row('টাকার পরিমাণ', '৳ ' + toBn(a.amount)); row('Transaction ID', a.trx);
+  y += 24; row('জমার তারিখ', toBn(new Date(a.created).toLocaleString('en-GB', { dateStyle:'medium', timeStyle:'short' })));
+  ctx.textAlign = 'center'; ctx.fillStyle = '#555'; ctx.font = '500 28px ' + BODY;
+  ['আবেদনের অবস্থা দেখতে সাইটে "খাতা পুনঃনিরীক্ষণ আবেদন" পেইজে', 'Application ID ও রোল নম্বর দিন। এই ফরমটি সংরক্ষণ করে রাখুন।'].forEach((ln, i) => ctx.fillText(ln, W / 2, Math.max(y + 70, 1620) + i * 42));
+  return cv;
+}
+async function rsFormDownload(a){
+  const cv = await buildRsForm(a), blob = await new Promise((ok, no) => { try{ cv.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'); }catch(e){ no(e); } });
+  const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = 'application-' + a.id + '.png'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 5000);
+}
+
+function rsTalent(r){ return String((r && r.result) || '').trim() === 'প্রতিভাধর'; }
 let authed = false, fails = 0, lockUntil = 0;
 function setAuthed(v){
   authed = v;
